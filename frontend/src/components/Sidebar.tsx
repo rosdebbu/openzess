@@ -18,8 +18,9 @@ export default function Sidebar() {
   };
   
   useEffect(() => {
-    const handleZenMode = (e: any) => {
-      setIsCollapsed(e.detail);
+    const handleZenMode = (e: Event) => {
+      const customEvent = e as CustomEvent<boolean>;
+      setIsCollapsed(Boolean(customEvent.detail));
     };
     window.addEventListener('toggle-zen-mode', handleZenMode);
     
@@ -228,7 +229,7 @@ export default function Sidebar() {
                              >
                                  <div className="absolute left-[21px] top-1 bottom-1 w-[1px] bg-[#E2DAD2] dark:bg-[#3A3838] z-0"></div>
                                  <div className="flex flex-col pl-9 pr-2 py-1 gap-1 z-10">
-                                     {item.subItems.map((subItem: any) => (
+                                     {item.subItems.map((subItem: { name: string; path: string }) => (
                                          <NavLink 
                                              key={subItem.name}
                                              to={subItem.path}
