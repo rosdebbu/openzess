@@ -50,3 +50,31 @@ def test_guardrail_disposer_and_scope_cleanup():
     guards.register_output("tag", lambda t, a, r: f"{r}!", scope="scoped")
     assert guards.dispose_scope("scoped") == 1
     assert guards.check_output("x", {}, "ok") == "ok"
+
+
+def test_run_tool_enforces_guardrails_without_retrying_tripwire():
+    from app.harness import EventBus, HarnessContext, HookRegistry, ToolRegistrar
+
+    reg = ToolRegistrar()
+    hooks = HookRegistry()
+    bus = EventBus()
+    guards = GuardrailRegistry()
+    calls = {"count": 0}
+
+    @reg.register("exec", "Runs cmd", {"properties": {}, "required": ["cmd"]})
+    def exec_cmd(cmd: str) -> str:
+        calls["count"] += 1
+        return f"ran: {cmd}"
+
+    guards.register_input("no_wipe", deny_arg_substrings(["rm -rf"]))
+    guards.register_output("cap", max_output_length(8, suffix="..."))
+
+    ctx = HarnessContext("safe", bus=bus, registry=reg, hooks=hooks, guardrails=guards)
+    blocked = ctx.execute_tool("exec", {"cmd": "rm -rf /tmp"})
+    assert blocked.ok is False
+    assert "Guardrail 'no_wipe' triggered" in (blocked.error or "")
+    assert calls["count"] == 0
+
+    ok = ctx.execute_tool("exec", {"cmd": "echo hello"})
+    assert ok.ok is True
+    assert ok.output == "ran: ech..."
