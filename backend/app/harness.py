@@ -15,7 +15,9 @@ from .dependency_resolver import (
 )
 from .error_classifier import ErrorKind, classify_error, is_retryable
 from .event_bus import EventBus, event_bus
+from .event_filter import subscribe_matching
 from .handoffs import HandoffResult, HandoffRouter
+from .health_checks import HealthCheckRegistry
 from .guardrails import (
     GuardrailRegistry,
     GuardrailTripwireError,
@@ -37,6 +39,8 @@ from .retry_policy import RetryPolicy
 from .run_summary import summarize_run
 from .schema_validator import SchemaValidationError, validate_tool_args
 from .secret_redactor import redact_secrets, redact_secrets_guardrail
+from .session_tags import SessionTagStore
+from .tool_aliases import ToolAliasMap
 from .tool_cache import ToolResultCache
 from .tool_manifest import build_tool_manifest
 from .tool_rate_limiter import ToolRateLimitError, ToolRateLimiter
@@ -62,6 +66,7 @@ __all__ = [
     "HarnessCancelledError",
     "HarnessContext",
     "HarnessMetrics",
+    "HealthCheckRegistry",
     "HookRegistry",
     "MissingDependencyError",
     "ModelFallbackChain",
@@ -69,6 +74,8 @@ __all__ = [
     "RetryPolicy",
     "SchemaValidationError",
     "SessionCheckpointStore",
+    "SessionTagStore",
+    "ToolAliasMap",
     "ToolExecutionResult",
     "ToolPermissionPolicy",
     "ToolRateLimitError",
@@ -99,6 +106,7 @@ __all__ = [
     "run_agent_loop",
     "run_tool",
     "run_tools_parallel",
+    "subscribe_matching",
     "summarize_run",
     "trim_messages_to_budget",
     "validate_tool_args",
