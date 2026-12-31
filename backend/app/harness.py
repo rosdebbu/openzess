@@ -11,6 +11,7 @@ from .dependency_resolver import (
     MissingDependencyError,
     resolve_load_order,
 )
+from .error_classifier import ErrorKind, classify_error, is_retryable
 from .event_bus import EventBus, event_bus
 from .handoffs import HandoffResult, HandoffRouter
 from .guardrails import (
@@ -38,6 +39,7 @@ __all__ = [
     "CircuitOpenError",
     "DependencyCycleError",
     "DependencyError",
+    "ErrorKind",
     "EventBus",
     "GuardrailRegistry",
     "GuardrailTripwireError",
@@ -57,11 +59,13 @@ __all__ = [
     "ToolRegistrar",
     "TraceRecorder",
     "circuit_breaker",
+    "classify_error",
     "deny_arg_substrings",
     "estimate_tokens",
     "event_bus",
     "guardrail_registry",
     "hook_registry",
+    "is_retryable",
     "load_plugins",
     "max_output_length",
     "plugin_registry",
