@@ -20,3 +20,24 @@ def test_permission_policy_allow_and_deny_precedence():
         "read_file",
         "search_web",
     ]
+
+
+def test_run_tool_enforces_permission_policy():
+    from app.harness import EventBus, HookRegistry, ToolRegistrar, run_tool
+
+    reg = ToolRegistrar()
+
+    @reg.register("delete_file", "Deletes a file", {"properties": {}, "required": []})
+    def delete_file():
+        return "deleted"
+
+    policy = ToolPermissionPolicy(allow=["*"], deny=["delete_*"])
+    res = run_tool(
+        "delete_file",
+        registry=reg,
+        hooks=HookRegistry(),
+        bus=EventBus(),
+        permission_policy=policy,
+    )
+    assert res.ok is False
+    assert "denied by permission policy" in (res.error or "")
