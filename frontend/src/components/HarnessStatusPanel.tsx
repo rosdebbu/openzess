@@ -6,6 +6,7 @@ import {
   type HarnessManifestResponse,
   type HarnessStatusResponse,
 } from '../api/harness';
+import ToolManifestList from './ToolManifestList';
 
 export default function HarnessStatusPanel() {
   const [status, setStatus] = useState<HarnessStatusResponse | null>(null);
@@ -114,7 +115,7 @@ export default function HarnessStatusPanel() {
       )}
 
       {status && status.modules.length > 0 && (
-        <div className="flex flex-wrap gap-1.5">
+        <div className="flex flex-wrap gap-1.5 mb-4">
           {status.modules.map((mod) => (
             <span
               key={mod}
@@ -125,6 +126,13 @@ export default function HarnessStatusPanel() {
           ))}
         </div>
       )}
+
+      <div className="border-t border-[#E2DAD2] dark:border-[#3A3838] pt-4">
+        <h3 className="text-xs font-semibold uppercase tracking-wider text-[#B8AFA8] mb-2">
+          Dynamic Tool Manifest
+        </h3>
+        <ToolManifestList />
+      </div>
     </div>
   );
 }
