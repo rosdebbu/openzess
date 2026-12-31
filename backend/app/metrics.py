@@ -36,6 +36,7 @@ def _normalize_path(path: str) -> str:
         ("/api/mcp/", "/api/mcp/{id}"),
         ("/api/cron/", "/api/cron/{id}"),
         ("/api/watchdog/", "/api/watchdog/{id}"),
+        ("/api/repo-sentry/", "/api/repo-sentry/{id}"),
     ):
         if path.startswith(prefix):
             return template
@@ -81,14 +82,15 @@ def render_metrics(active_sessions: int = 0) -> str:
     lines.append("# HELP openzess_http_request_duration_seconds Request duration in seconds.")
     lines.append("# TYPE openzess_http_request_duration_seconds histogram")
     for path, durations in sorted(snapshot_hists.items()):
-        cumulative = 0
         sorted_d = sorted(durations)
-        for b in _BUCKETS[:-1]:
-            cumulative = sum(1 for d in sorted_d if d <= b)
-            lines.append(
-                f'openzess_http_request_duration_seconds_bucket{{path="{path}",le="{b}"}} {cumulative}'
-            )
+        idx = 0
         total = len(sorted_d)
+        for b in _BUCKETS[:-1]:
+            while idx < total and sorted_d[idx] <= b:
+                idx += 1
+            lines.append(
+                f'openzess_http_request_duration_seconds_bucket{{path="{path}",le="{b}"}} {idx}'
+            )
         total_sum = sum(sorted_d)
         lines.append(
             f'openzess_http_request_duration_seconds_bucket{{path="{path}",le="+Inf"}} {total}'
