@@ -26,6 +26,7 @@ from .guardrails import (
 from .harness_context import HarnessContext
 from .harness_metrics import HarnessMetrics
 from .hook_registry import HookRegistry, hook_registry
+from .output_parser import parse_json_object
 from .parallel_runner import run_tools_parallel
 from .permissions import ToolPermissionPolicy
 from .plugin_loader import ToolRegistrar, load_plugins, plugin_registry
@@ -78,6 +79,7 @@ __all__ = [
     "is_retryable",
     "load_plugins",
     "max_output_length",
+    "parse_json_object",
     "plugin_registry",
     "redact_secrets",
     "redact_secrets_guardrail",
