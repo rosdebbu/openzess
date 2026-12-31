@@ -12,7 +12,9 @@ Provides a clean lifecycle container for plugins, agents, or sessions:
 from typing import Any, Callable, Dict, List, Optional
 
 from .event_bus import EventBus, event_bus
+from .hook_registry import HookRegistry, hook_registry
 from .plugin_loader import ToolRegistrar, plugin_registry
+from .tool_runner import ToolExecutionResult, run_tool
 
 
 class HarnessContext:
@@ -21,12 +23,14 @@ class HarnessContext:
         scope: str,
         bus: Optional[EventBus] = None,
         registry: Optional[ToolRegistrar] = None,
+        hooks: Optional[HookRegistry] = None,
         allow_tools: Optional[List[str]] = None,
         deny_tools: Optional[List[str]] = None,
     ) -> None:
         self.scope = scope
         self.bus = bus if bus is not None else event_bus
         self.registry = registry if registry is not None else plugin_registry
+        self.hooks = hooks if hooks is not None else hook_registry
         self._allow_tools = list(allow_tools) if allow_tools is not None else None
         self._deny_tools = list(deny_tools) if deny_tools is not None else None
         self._disposers: List[Callable[[], None]] = []
@@ -77,6 +81,20 @@ class HarnessContext:
         """Return tool callables visible inside this context."""
         return self.registry.get_funcs(allow=self._allow_tools, deny=self._deny_tools)
 
+    def execute_tool(
+        self, tool_name: str, args: Optional[Dict[str, Any]] = None
+    ) -> ToolExecutionResult:
+        """Execute a tool scoped to this context's registry, hooks, bus, and restrictions."""
+        return run_tool(
+            tool_name,
+            args,
+            registry=self.registry,
+            hooks=self.hooks,
+            bus=self.bus,
+            allow_tools=self._allow_tools,
+            deny_tools=self._deny_tools,
+        )
+
     def dispose(self) -> None:
         """Dispose child contexts, LIFO effects, and scoped event listeners."""
         if self.disposed:
@@ -91,6 +109,7 @@ class HarnessContext:
             except Exception:
                 pass
         self._disposers.clear()
+        self.hooks.dispose_scope(self.scope)
         self.bus.dispose_scope(self.scope)
 
     def __enter__(self) -> "HarnessContext":
