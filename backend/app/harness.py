@@ -5,9 +5,11 @@ from .backoff import compute_backoff
 from .budget_tracker import BudgetExceededError, BudgetTracker
 from .cancellation import CancellationToken, HarnessCancelledError
 from .checkpoints import SessionCheckpointStore
+from .chunk_splitter import split_chunks
 from .context_window import estimate_tokens, trim_messages_to_budget
 from .circuit_breaker import CircuitBreaker, CircuitOpenError, circuit_breaker
 from .config_validator import require_config, validate_required_config
+from .content_hash import hash_json, hash_text
 from .dependency_resolver import (
     DependencyCycleError,
     DependencyError,
@@ -19,6 +21,7 @@ from .error_classifier import ErrorKind, classify_error, is_retryable
 from .event_bus import EventBus, event_bus
 from .event_filter import subscribe_matching
 from .event_history import EventHistoryBuffer
+from .feature_flags import FeatureFlags
 from .handoffs import HandoffResult, HandoffRouter
 from .health_checks import HealthCheckRegistry
 from .guardrails import (
@@ -40,6 +43,7 @@ from .permissions import ToolPermissionPolicy
 from .plugin_loader import ToolRegistrar, load_plugins, plugin_registry
 from .prompt_composer import PromptComposer
 from .prompt_guard import detect_prompt_injection, prompt_injection_guardrail
+from .result_envelope import err_envelope, ok_envelope
 from .retry_policy import RetryPolicy
 from .run_clock import RunClock
 from .run_id import new_run_id
@@ -72,6 +76,7 @@ __all__ = [
     "EventBus",
     "EventHistoryBuffer",
     "FallbackResult",
+    "FeatureFlags",
     "GuardrailRegistry",
     "GuardrailTripwireError",
     "HandoffResult",
@@ -108,17 +113,21 @@ __all__ = [
     "compute_backoff",
     "deny_arg_substrings",
     "detect_prompt_injection",
+    "err_envelope",
     "estimate_tokens",
     "event_bus",
     "format_json_log",
     "get_env_bool",
     "get_env_int",
     "guardrail_registry",
+    "hash_json",
+    "hash_text",
     "hook_registry",
     "is_retryable",
     "load_plugins",
     "max_output_length",
     "new_run_id",
+    "ok_envelope",
     "parse_json_object",
     "plugin_registry",
     "prompt_injection_guardrail",
@@ -130,6 +139,7 @@ __all__ = [
     "run_agent_loop",
     "run_tool",
     "run_tools_parallel",
+    "split_chunks",
     "subscribe_matching",
     "summarize_run",
     "trim_messages_to_budget",
