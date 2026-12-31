@@ -280,6 +280,29 @@ def get_user_profile(user_id: str) -> dict:
         }
 
 
+MAX_DISPLAY_NAME_LENGTH = 100
+MAX_AVATAR_URL_LENGTH = 500
+MAX_BIO_LENGTH = 2000
+
+
+def _validate_avatar_url(avatar_url: str) -> str:
+    """Ensure avatar_url is empty, a relative path, or an http(s) URL."""
+    cleaned = avatar_url.strip()
+    if not cleaned:
+        return ""
+    if len(cleaned) > MAX_AVATAR_URL_LENGTH:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail=f"avatar_url must be at most {MAX_AVATAR_URL_LENGTH} characters.",
+        )
+    if not (cleaned.startswith(("http://", "https://", "/"))):
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="avatar_url must use http://, https://, or a relative path.",
+        )
+    return cleaned
+
+
 def update_user_profile(
     user_id: str,
     display_name: Optional[str] = None,
@@ -293,12 +316,23 @@ def update_user_profile(
         if not user:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
         if display_name is not None:
-            user.display_name = display_name.strip()
+            cleaned_name = display_name.strip()
+            if len(cleaned_name) > MAX_DISPLAY_NAME_LENGTH:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"display_name must be at most {MAX_DISPLAY_NAME_LENGTH} characters.",
+                )
+            user.display_name = cleaned_name
         if avatar_url is not None:
-            user.avatar_url = avatar_url.strip()
+            user.avatar_url = _validate_avatar_url(avatar_url)
         if bio is not None:
-            user.bio = bio.strip()
+            cleaned_bio = bio.strip()
+            if len(cleaned_bio) > MAX_BIO_LENGTH:
+                raise HTTPException(
+                    status_code=status.HTTP_400_BAD_REQUEST,
+                    detail=f"bio must be at most {MAX_BIO_LENGTH} characters.",
+                )
+            user.bio = cleaned_bio
         if preferences is not None:
-            import json
             user.preferences_json = json.dumps(preferences)
     return get_user_profile(user_id)
