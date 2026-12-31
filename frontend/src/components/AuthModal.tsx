@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import axios from 'axios';
 import { LogIn, UserPlus, X } from 'lucide-react';
 import { loginUser, registerUser, type AuthResponse } from '../api/auth';
@@ -17,6 +17,15 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [isOpen, onClose]);
 
   if (!isOpen) return null;
 
@@ -43,26 +52,38 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
   };
 
   return (
-    <div className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
+    <div
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="auth-modal-title"
+      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm"
+    >
       <div className="w-full max-w-md rounded-2xl border border-[#E2DAD2] dark:border-[#3A3838] bg-white dark:bg-[#1E1C1C] p-6 shadow-2xl">
         <div className="mb-4 flex items-center justify-between">
-          <h2 className="flex items-center gap-2 text-lg font-semibold text-[#3A3838] dark:text-[#E2DAD2]">
+          <h2 id="auth-modal-title" className="flex items-center gap-2 text-lg font-semibold text-[#3A3838] dark:text-[#E2DAD2]">
             {mode === 'login' ? <LogIn size={18} className="text-brand" /> : <UserPlus size={18} className="text-brand" />}
             {mode === 'login' ? 'Sign In' : 'Create Account'}
           </h2>
-          <button type="button" onClick={onClose} className="text-[#B8AFA8] hover:text-[#3A3838] dark:hover:text-[#E2DAD2]">
+          <button
+            type="button"
+            aria-label="Close sign in dialog"
+            onClick={onClose}
+            className="text-[#B8AFA8] hover:text-[#3A3838] dark:hover:text-[#E2DAD2]"
+          >
             <X size={18} />
           </button>
         </div>
 
         <form onSubmit={handleSubmit} className="space-y-3">
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#B8AFA8]">
+            <label htmlFor="auth-identifier" className="mb-1 block text-xs font-medium text-[#B8AFA8]">
               {mode === 'login' ? 'Email or Username' : 'Email'}
             </label>
             <input
+              id="auth-identifier"
               required
               type={mode === 'login' ? 'text' : 'email'}
+              autoComplete={mode === 'login' ? 'username' : 'email'}
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full rounded-lg border border-[#E2DAD2] dark:border-[#3A3838] bg-transparent px-3 py-2 text-sm text-[#3A3838] dark:text-[#E2DAD2]"
@@ -71,11 +92,13 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
 
           {mode === 'register' && (
             <div>
-              <label className="mb-1 block text-xs font-medium text-[#B8AFA8]">Username</label>
+              <label htmlFor="auth-username" className="mb-1 block text-xs font-medium text-[#B8AFA8]">Username</label>
               <input
+                id="auth-username"
                 required
                 minLength={3}
                 type="text"
+                autoComplete="username"
                 value={username}
                 onChange={(e) => setUsername(e.target.value)}
                 className="w-full rounded-lg border border-[#E2DAD2] dark:border-[#3A3838] bg-transparent px-3 py-2 text-sm text-[#3A3838] dark:text-[#E2DAD2]"
@@ -84,11 +107,13 @@ export default function AuthModal({ isOpen, onClose, onAuthenticated }: AuthModa
           )}
 
           <div>
-            <label className="mb-1 block text-xs font-medium text-[#B8AFA8]">Password</label>
+            <label htmlFor="auth-password" className="mb-1 block text-xs font-medium text-[#B8AFA8]">Password</label>
             <input
+              id="auth-password"
               required
               minLength={8}
               type="password"
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="w-full rounded-lg border border-[#E2DAD2] dark:border-[#3A3838] bg-transparent px-3 py-2 text-sm text-[#3A3838] dark:text-[#E2DAD2]"
