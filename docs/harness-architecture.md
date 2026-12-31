@@ -78,3 +78,7 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 
 ## 21. Backoff Policies (`backend/app/backoff.py`)
 - `compute_backoff(attempt, base_seconds, factor, max_seconds, jitter)` computes bounded exponential delays for retry loops.
+
+## 22. Tool Permission Policies (`backend/app/permissions.py`) & Trace Replay
+- `ToolPermissionPolicy(allow=[...], deny=[...])` filters tools with glob patterns and deny-wins precedence.
+- `replay_trace(jsonl_text, bus)` replays exported JSONL traces back onto an `EventBus`.
