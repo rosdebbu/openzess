@@ -32,9 +32,13 @@ from .parallel_runner import run_tools_parallel
 from .permissions import ToolPermissionPolicy
 from .plugin_loader import ToolRegistrar, load_plugins, plugin_registry
 from .prompt_composer import PromptComposer
+from .prompt_guard import detect_prompt_injection, prompt_injection_guardrail
+from .retry_policy import RetryPolicy
+from .run_summary import summarize_run
 from .schema_validator import SchemaValidationError, validate_tool_args
 from .secret_redactor import redact_secrets, redact_secrets_guardrail
 from .tool_cache import ToolResultCache
+from .tool_manifest import build_tool_manifest
 from .tool_rate_limiter import ToolRateLimitError, ToolRateLimiter
 from .tool_runner import ToolExecutionResult, run_tool
 from .trace_recorder import TraceRecorder, replay_trace
@@ -62,6 +66,7 @@ __all__ = [
     "MissingDependencyError",
     "ModelFallbackChain",
     "PromptComposer",
+    "RetryPolicy",
     "SchemaValidationError",
     "SessionCheckpointStore",
     "ToolExecutionResult",
@@ -71,10 +76,12 @@ __all__ = [
     "ToolRegistrar",
     "ToolResultCache",
     "TraceRecorder",
+    "build_tool_manifest",
     "circuit_breaker",
     "classify_error",
     "compute_backoff",
     "deny_arg_substrings",
+    "detect_prompt_injection",
     "estimate_tokens",
     "event_bus",
     "guardrail_registry",
@@ -84,6 +91,7 @@ __all__ = [
     "max_output_length",
     "parse_json_object",
     "plugin_registry",
+    "prompt_injection_guardrail",
     "redact_secrets",
     "redact_secrets_guardrail",
     "replay_trace",
@@ -91,6 +99,7 @@ __all__ = [
     "run_agent_loop",
     "run_tool",
     "run_tools_parallel",
+    "summarize_run",
     "trim_messages_to_budget",
     "validate_tool_args",
 ]
