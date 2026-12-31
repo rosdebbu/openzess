@@ -1,21 +1,33 @@
 import os
 import importlib.util
+from typing import Callable, Dict, List, Optional
 
 class ToolRegistrar:
     def __init__(self):
-        self.funcs = {}
-        self.schemas = []
+        self.funcs: Dict[str, Callable] = {}
+        self.schemas: List[dict] = []
+        self.sources: Dict[str, str] = {}
+        self.loaded_plugins: List[str] = []
+        self.load_errors: Dict[str, str] = {}
+        self._current_source: Optional[str] = None
 
     def clear(self):
         self.funcs = {}
         self.schemas = []
+        self.sources = {}
+        self.loaded_plugins = []
+        self.load_errors = {}
+        self._current_source = None
 
     def register(self, name: str, description: str, schema_params: dict):
         """
         Decorator to register a custom python tool into the agent native ecosystem!
         """
+        source = self._current_source or "inline"
+
         def decorator(func):
             self.funcs[name] = func
+            self.sources[name] = source
             # Ensure no duplicate schemas on hot-reload
             self.schemas = [s for s in self.schemas if s.get("function", {}).get("name") != name]
             self.schemas.append({
@@ -33,6 +45,15 @@ class ToolRegistrar:
             return func
         return decorator
 
+    def get_diagnostics(self) -> dict:
+        """Return a snapshot of loaded plugins, tools, and load failures."""
+        return {
+            "loaded_plugins": list(self.loaded_plugins),
+            "tool_count": len(self.funcs),
+            "tools": {name: self.sources.get(name, "inline") for name in sorted(self.funcs)},
+            "errors": dict(self.load_errors),
+        }
+
 # Global registry so ANY plugin file can easily import and decorate!
 plugin_registry = ToolRegistrar()
 
@@ -49,21 +70,29 @@ def load_plugins():
         with open(readme_path, "w", encoding="utf-8") as f:
             f.write("# Openzess Plugin Ecosystem\n\nDrop custom python scripts here. Decorate your functions with `@plugin_registry.register` to add them dynamically to the Agent's brain!")
     
+    plugin_registry.loaded_plugins = []
+    plugin_registry.load_errors = {}
+
     count = 0
-    for filename in os.listdir(plugins_dir):
+    for filename in sorted(os.listdir(plugins_dir)):
         if filename.endswith(".py") and not filename.startswith("__"):
             filepath = os.path.join(plugins_dir, filename)
             module_name = f"plugins.{filename[:-3]}"
             spec = importlib.util.spec_from_file_location(module_name, filepath)
             if spec and spec.loader:
+                plugin_registry._current_source = filename
                 try:
                     module = importlib.util.module_from_spec(spec)
                     module.plugin_registry = plugin_registry
                     spec.loader.exec_module(module)
+                    plugin_registry.loaded_plugins.append(filename)
                     count += 1
                 except Exception as e:
+                    plugin_registry.load_errors[filename] = str(e)
                     if os.environ.get("OPENZESS_DEBUG") == "1":
                         print(f"[Plugin System] Failed to load plugin {filename}: {e}")
+                finally:
+                    plugin_registry._current_source = None
                     
     if count > 0 and os.environ.get("OPENZESS_DEBUG") == "1":
         print(f"[Plugin System] Successfully hot-loaded {len(plugin_registry.funcs)} custom tools from {count} plugin files!")
