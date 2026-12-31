@@ -33,3 +33,6 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 ## 7. Guardrails (`backend/app/guardrails.py`)
 - `GuardrailRegistry` runs input guardrails before execution (raising `GuardrailTripwireError` to block immediately without retrying) and output guardrails after execution.
 - Includes reusable `deny_arg_substrings(...)` and `max_output_length(...)` helpers; `HarnessContext` automatically disposes scoped guardrails on exit.
+
+## 8. Budget Tracking (`backend/app/budget_tracker.py`)
+- `BudgetTracker` enforces optional `max_tool_calls`, `max_tokens`, and `max_cost_usd` limits and raises `BudgetExceededError` to stop runaway agent loops.
