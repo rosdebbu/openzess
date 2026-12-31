@@ -92,6 +92,12 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 ## 25. Model Fallback Chain (`backend/app/model_fallback.py`)
 - `ModelFallbackChain` tries ordered `(provider, model)` candidates, records attempt diagnostics, and optionally stops on non-retryable errors.
 
+## 26. Retry Policies, Manifests, Prompt Guard & Run Summary
+- `RetryPolicy` (`retry_policy.py`): reusable frozen retry config with `should_retry` and `delay_for`.
+- `build_tool_manifest` (`tool_manifest.py`): deterministic JSON manifest of registered tools.
+- `detect_prompt_injection` / `prompt_injection_guardrail` (`prompt_guard.py`): heuristic input guardrail for instruction-override attempts.
+- `summarize_run` (`run_summary.py`): compact JSON-serializable telemetry summary for `AgentLoopResult`.
+
 ## Quickstart
 ```python
 from app.harness import (
