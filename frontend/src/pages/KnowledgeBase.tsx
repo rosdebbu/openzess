@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { BookOpen, Plus, Save, Trash2, Edit3, Eye, Calendar, Tag, Hash } from 'lucide-react';
 import ReactMarkdown from 'react-markdown';
@@ -24,19 +24,30 @@ export default function KnowledgeBase() {
   const [searchTerm, setSearchTerm] = useState('');
   const { showToast } = useToast();
 
-  const fetchNotes = async () => {
+  const fetchNotes = useCallback(async () => {
     try {
       const res = await fetch('http://localhost:8000/api/notes');
       const data = await res.json();
       setNotes(data.notes || []);
-    } catch (err) {
+    } catch {
       showToast("Failed to sync matrix canvas.", "error");
     }
-  };
+  }, [showToast]);
 
   useEffect(() => {
-    fetchNotes();
-  }, []);
+    let active = true;
+    fetch('http://localhost:8000/api/notes')
+      .then(res => res.json())
+      .then(data => {
+        if (active) setNotes(data.notes || []);
+      })
+      .catch(() => {
+        if (active) showToast("Failed to sync matrix canvas.", "error");
+      });
+    return () => {
+      active = false;
+    };
+  }, [showToast]);
 
   const handleCreateNew = () => {
     setActiveNote(null);
@@ -82,7 +93,7 @@ export default function KnowledgeBase() {
       }
       setIsEditing(false);
       fetchNotes();
-    } catch (err) {
+    } catch {
       showToast("Sync failure.", "error");
     }
   };
@@ -99,7 +110,7 @@ export default function KnowledgeBase() {
         setIsEditing(false);
       }
       fetchNotes();
-    } catch (err) {
+    } catch {
       showToast("Failed to purge.", "error");
     }
   };
