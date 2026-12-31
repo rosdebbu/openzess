@@ -69,3 +69,6 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 
 ## 18. Tool Result Cache (`backend/app/tool_cache.py`)
 - `ToolResultCache` caches deep-copied results of idempotent tool calls with TTL expiration, bounded size eviction, and per-tool invalidation.
+
+## 19. Agent Loop Driver (`backend/app/agent_loop.py`)
+- `run_agent_loop(planner, ...)` runs a bounded, checkpointed, cancellable tool-calling loop over any planner callable returning `{"tool": ..., "args": ...}` or `{"final": ...}`.
