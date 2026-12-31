@@ -173,7 +173,7 @@ export default function CronJobs() {
                               </div>
                             </div>
 
-                            <button onClick={() => deleteJob(job.id, false)} className="p-2.5 bg-[#EDE8E2] dark:bg-[#1E1C1C] hover:bg-rose-500/20 text-[#3A3838]/80 dark:hover:text-rose-500 rounded-lg transition-colors border border-transparent hover:border-rose-500/30">
+                            <button type="button" aria-label={`Delete scheduled task ${job.command}`} onClick={() => deleteJob(job.id, false)} className="p-2.5 bg-[#EDE8E2] dark:bg-[#1E1C1C] hover:bg-rose-500/20 text-[#3A3838]/80 dark:hover:text-rose-500 rounded-lg transition-colors border border-transparent hover:border-rose-500/30">
                                <Trash2 size={18} />
                             </button>
                           </motion.div>
@@ -217,7 +217,7 @@ export default function CronJobs() {
                               </div>
                             </div>
 
-                            <button onClick={() => deleteJob(watch.id, true)} className="p-2.5 bg-[#EDE8E2] dark:bg-[#1E1C1C] hover:bg-rose-500/20 text-[#3A3838]/80 dark:hover:text-rose-500 rounded-lg transition-colors border border-transparent hover:border-rose-500/30">
+                            <button type="button" aria-label={`Delete watchdog for ${watch.directory}`} onClick={() => deleteJob(watch.id, true)} className="p-2.5 bg-[#EDE8E2] dark:bg-[#1E1C1C] hover:bg-rose-500/20 text-[#3A3838]/80 dark:hover:text-rose-500 rounded-lg transition-colors border border-transparent hover:border-rose-500/30">
                                <Trash2 size={18} />
                             </button>
                           </motion.div>
@@ -259,7 +259,7 @@ export default function CronJobs() {
                             <p className="text-sm text-[#B8AFA8]">Provide direct instructions to the OS agent ring.</p>
                          </div>
                       </div>
-                      <button onClick={() => setIsCreating(false)} className="p-2 hover:bg-[#E2DAD2] dark:hover:bg-[#2A2828] rounded-lg text-[#B8AFA8] transition-colors">
+                      <button type="button" aria-label="Close create task dialog" onClick={() => setIsCreating(false)} className="p-2 hover:bg-[#E2DAD2] dark:hover:bg-[#2A2828] rounded-lg text-[#B8AFA8] transition-colors">
                          <X size={20} />
                       </button>
                   </div>
