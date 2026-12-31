@@ -15,8 +15,15 @@ interface Message {
 
 interface ToolExecution {
   tool: string;
-  args: any;
+  args: Record<string, unknown>;
   output: string;
+}
+
+interface PendingToolCall {
+  id?: string;
+  name?: string;
+  function?: { name?: string; arguments?: string };
+  args?: Record<string, unknown>;
 }
 
 export default function Chat() {
@@ -24,7 +31,7 @@ export default function Chat() {
   const [input, setInput] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [terminalLogs, setTerminalLogs] = useState<ToolExecution[]>([]);
-  const [pendingCalls, setPendingCalls] = useState<any[] | null>(null);
+  const [pendingCalls, setPendingCalls] = useState<PendingToolCall[] | null>(null);
   const [autoApprove, setAutoApprove] = useState(() => localStorage.getItem('openzess_auto_approve') === 'true');
   const [isEscalation, setIsEscalation] = useState(false);
   const [escalationReason, setEscalationReason] = useState<string | null>(null);
@@ -135,7 +142,7 @@ export default function Chat() {
       setIsLoading(true);
       const response = await axios.get(`http://localhost:8000/api/sessions/${id}/messages`);
       if (response.data.messages) {
-        const history: Message[] = response.data.messages.map((m: any) => ({
+        const history: Message[] = response.data.messages.map((m: { id: string | number; role: 'user' | 'agent'; content: string }) => ({
           id: m.id.toString(),
           role: m.role,
           content: m.content
