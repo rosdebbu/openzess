@@ -130,6 +130,8 @@ export default function KnowledgeBase() {
               <BookOpen size={18} className="text-brand" /> Personal Canvas
             </h1>
             <button 
+              type="button"
+              aria-label="Create new canvas note"
               onClick={handleCreateNew}
               className="w-8 h-8 rounded-lg bg-brand hover:bg-brand-hover text-white flex items-center justify-center transition-all shadow-lg shadow-brand/20 hover:scale-105 active:scale-95"
             >
@@ -165,6 +167,8 @@ export default function KnowledgeBase() {
                     {note.title}
                   </h2>
                   <button 
+                    type="button"
+                    aria-label={`Delete note ${note.title}`}
                     onClick={(e) => handleDelete(note.id, e)}
                     className="absolute right-0 top-0 text-[#B8AFA8] hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity bg-[#EDE8E2] dark:bg-[#2A2828] p-1.5 rounded-md"
                   >
