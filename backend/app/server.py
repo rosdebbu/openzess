@@ -1592,6 +1592,34 @@ async def get_plugin_diagnostics():
     return plugin_registry.get_diagnostics()
 
 
+@app.get("/api/harness/status")
+async def get_harness_status():
+    """Returns a concise snapshot of Openzess harness runtime capabilities."""
+    return {
+        "plugins": plugin_registry.get_diagnostics(),
+        "modules": [
+            "event_bus",
+            "hook_registry",
+            "guardrails",
+            "circuit_breaker",
+            "budget_tracker",
+            "checkpoints",
+            "handoffs",
+            "schema_validator",
+            "dependency_resolver",
+            "tool_rate_limiter",
+            "prompt_composer",
+            "context_window",
+            "cancellation",
+            "harness_metrics",
+            "error_classifier",
+            "trace_recorder",
+            "tool_runner",
+            "harness_context",
+        ],
+    }
+
+
 @app.post("/api/brain/skills/reload")
 async def reload_brain_skills():
     """Hot-reloads all plugins in memory."""
