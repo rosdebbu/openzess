@@ -119,6 +119,11 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 - `ok_envelope` / `err_envelope` (`result_envelope.py`): uniform JSON response envelopes.
 - `hash_text` / `hash_json` (`content_hash.py`): deterministic SHA-256 deduplication digests.
 - `split_chunks` (`chunk_splitter.py`): overlapping RAG text chunking.
+- `SimpleRateWindow` (`rate_window.py`), `SimpleLRU` (`lru_cache.py`), `RetryBudget` (`retry_budget.py`).
+- `read_json_file` / `write_json_file_atomic` (`safe_json_file.py`), `normalize_tool_args` (`arg_normalizer.py`).
+- `EventCounter` (`event_counts.py`), `ProgressTracker` (`progress_tracker.py`).
+- `sanitize_url` (`url_sanitizer.py`), `mask_email` (`privacy_utils.py`), `safe_slug` (`slug_utils.py`).
+- `format_kv_markdown` (`output_formatter.py`), `format_duration_ms` (`duration_format.py`), `flatten_dict` (`dict_utils.py`), `clamp_number` (`num_utils.py`).
 
 ## Quickstart
 ```python
