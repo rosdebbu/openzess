@@ -22,6 +22,7 @@ from .harness_context import HarnessContext
 from .hook_registry import HookRegistry, hook_registry
 from .plugin_loader import ToolRegistrar, load_plugins, plugin_registry
 from .schema_validator import SchemaValidationError, validate_tool_args
+from .tool_rate_limiter import ToolRateLimitError, ToolRateLimiter
 from .tool_runner import ToolExecutionResult, run_tool
 from .trace_recorder import TraceRecorder
 
@@ -43,6 +44,8 @@ __all__ = [
     "SchemaValidationError",
     "SessionCheckpointStore",
     "ToolExecutionResult",
+    "ToolRateLimitError",
+    "ToolRateLimiter",
     "ToolRegistrar",
     "TraceRecorder",
     "circuit_breaker",
