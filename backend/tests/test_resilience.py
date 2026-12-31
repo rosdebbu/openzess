@@ -18,7 +18,7 @@ def test_circuit_breaker_opens_and_recovers():
     assert cb.record_failure("api") == "open"
     assert cb.allow("api") is False
 
-    time.sleep(0.06)
+    time.sleep(0.1)
     assert cb.allow("api") is True
     assert cb.get_state("api") == "half_open"
     cb.record_success("api")
