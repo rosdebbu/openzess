@@ -30,20 +30,24 @@ from .guardrails import (
 from .harness_context import HarnessContext
 from .harness_metrics import HarnessMetrics
 from .hook_registry import HookRegistry, hook_registry
+from .kv_store import KeyValueStore
 from .model_fallback import FallbackResult, ModelFallbackChain
 from .output_parser import parse_json_object
 from .parallel_runner import run_tools_parallel
+from .path_sandbox import PathSandbox, PathSandboxError
 from .permissions import ToolPermissionPolicy
 from .plugin_loader import ToolRegistrar, load_plugins, plugin_registry
 from .prompt_composer import PromptComposer
 from .prompt_guard import detect_prompt_injection, prompt_injection_guardrail
 from .retry_policy import RetryPolicy
 from .run_clock import RunClock
+from .run_id import new_run_id
 from .run_summary import summarize_run
 from .schema_validator import SchemaValidationError, validate_tool_args
 from .secret_redactor import redact_secrets, redact_secrets_guardrail
 from .session_tags import SessionTagStore
 from .task_queue import TaskQueue
+from .text_truncator import truncate_head_tail
 from .tool_aliases import ToolAliasMap
 from .tool_cache import ToolResultCache
 from .tool_manifest import build_tool_manifest
@@ -72,8 +76,11 @@ __all__ = [
     "HarnessMetrics",
     "HealthCheckRegistry",
     "HookRegistry",
+    "KeyValueStore",
     "MissingDependencyError",
     "ModelFallbackChain",
+    "PathSandbox",
+    "PathSandboxError",
     "PromptComposer",
     "RetryPolicy",
     "RunClock",
@@ -102,6 +109,7 @@ __all__ = [
     "is_retryable",
     "load_plugins",
     "max_output_length",
+    "new_run_id",
     "parse_json_object",
     "plugin_registry",
     "prompt_injection_guardrail",
@@ -116,6 +124,7 @@ __all__ = [
     "subscribe_matching",
     "summarize_run",
     "trim_messages_to_budget",
+    "truncate_head_tail",
     "unified_diff_preview",
     "validate_required_config",
     "validate_tool_args",
