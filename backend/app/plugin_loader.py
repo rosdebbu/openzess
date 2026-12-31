@@ -150,9 +150,19 @@ def load_plugins():
                     spec.loader.exec_module(module)
                     plugin_registry.loaded_plugins.append(filename)
                     count += 1
+                    try:
+                        from .event_bus import event_bus
+                        event_bus.emit("plugin:loaded", filename)
+                    except Exception:
+                        pass
                 except Exception as e:
                     plugin_registry.dispose_source(filename)
                     plugin_registry.load_errors[filename] = str(e)
+                    try:
+                        from .event_bus import event_bus
+                        event_bus.emit("plugin:error", filename, str(e))
+                    except Exception:
+                        pass
                     if os.environ.get("OPENZESS_DEBUG") == "1":
                         print(f"[Plugin System] Failed to load plugin {filename}: {e}")
                 finally:
