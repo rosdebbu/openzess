@@ -26,6 +26,7 @@ from .guardrails import (
 from .harness_context import HarnessContext
 from .harness_metrics import HarnessMetrics
 from .hook_registry import HookRegistry, hook_registry
+from .parallel_runner import run_tools_parallel
 from .permissions import ToolPermissionPolicy
 from .plugin_loader import ToolRegistrar, load_plugins, plugin_registry
 from .prompt_composer import PromptComposer
@@ -84,6 +85,7 @@ __all__ = [
     "resolve_load_order",
     "run_agent_loop",
     "run_tool",
+    "run_tools_parallel",
     "trim_messages_to_budget",
     "validate_tool_args",
 ]
