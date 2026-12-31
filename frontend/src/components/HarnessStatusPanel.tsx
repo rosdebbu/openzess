@@ -64,6 +64,7 @@ export default function HarnessStatusPanel() {
         </div>
         <button
           type="button"
+          aria-label="Refresh harness status"
           onClick={load}
           disabled={loading}
           className="inline-flex items-center gap-1.5 rounded-lg border border-[#E2DAD2] dark:border-[#3A3838] px-3 py-1.5 text-xs font-medium text-[#3A3838] dark:text-[#E2DAD2] hover:bg-[#EDE8E2] dark:hover:bg-[#2A2828] disabled:opacity-50"
