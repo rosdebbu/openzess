@@ -7,10 +7,12 @@ Ties together:
 - `EventBus`: emits `tool:start`, `tool:finish`, and `tool:error` lifecycle events.
 """
 
+import concurrent.futures
 import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
+from .circuit_breaker import CircuitBreaker, CircuitOpenError
 from .event_bus import EventBus, event_bus
 from .hook_registry import HookRegistry, hook_registry
 from .plugin_loader import ToolRegistrar, plugin_registry
@@ -24,6 +26,21 @@ class ToolExecutionResult:
     duration_ms: float
     ok: bool = True
     error: Optional[str] = None
+    attempts: int = 1
+
+
+def _invoke_with_timeout(fn, kwargs: Dict[str, Any], timeout_seconds: Optional[float]) -> Any:
+    if timeout_seconds is None or timeout_seconds <= 0:
+        return fn(**kwargs)
+    pool = concurrent.futures.ThreadPoolExecutor(max_workers=1)
+    future = pool.submit(fn, **kwargs)
+    try:
+        return future.result(timeout=timeout_seconds)
+    except concurrent.futures.TimeoutError as exc:
+        pool.shutdown(wait=False, cancel_futures=True)
+        raise TimeoutError(f"Tool timed out after {timeout_seconds}s.") from exc
+    else:
+        pool.shutdown(wait=False)
 
 
 def run_tool(
@@ -35,6 +52,9 @@ def run_tool(
     bus: Optional[EventBus] = None,
     allow_tools: Optional[List[str]] = None,
     deny_tools: Optional[List[str]] = None,
+    max_retries: int = 0,
+    timeout_seconds: Optional[float] = None,
+    breaker: Optional[CircuitBreaker] = None,
 ) -> ToolExecutionResult:
     """Execute a registered tool through the harness middleware and event pipeline."""
     reg = registry if registry is not None else plugin_registry
@@ -51,30 +71,51 @@ def run_tool(
             tool=tool_name, args=call_args, output=None, duration_ms=0.0, ok=False, error=err
         )
 
+    if breaker is not None and not breaker.allow(tool_name):
+        err = f"Circuit breaker is open for tool '{tool_name}'."
+        eb.emit("tool:error", tool_name, call_args, err)
+        return ToolExecutionResult(
+            tool=tool_name, args=call_args, output=None, duration_ms=0.0, ok=False, error=err
+        )
+
     start = time.perf_counter()
-    try:
-        final_args = hk.run_before_tool(tool_name, call_args)
-        eb.emit("tool:start", tool_name, final_args)
-        raw_output = fn(**final_args)
-        final_output = hk.run_after_tool(tool_name, final_args, raw_output)
-        elapsed_ms = (time.perf_counter() - start) * 1000.0
-        eb.emit("tool:finish", tool_name, final_args, final_output, elapsed_ms)
-        return ToolExecutionResult(
-            tool=tool_name,
-            args=final_args,
-            output=final_output,
-            duration_ms=elapsed_ms,
-            ok=True,
-        )
-    except Exception as exc:
-        elapsed_ms = (time.perf_counter() - start) * 1000.0
-        err_msg = str(exc)
-        eb.emit("tool:error", tool_name, call_args, err_msg)
-        return ToolExecutionResult(
-            tool=tool_name,
-            args=call_args,
-            output=None,
-            duration_ms=elapsed_ms,
-            ok=False,
-            error=err_msg,
-        )
+    total_attempts = max(1, max_retries + 1)
+    last_err = ""
+    final_args = call_args
+
+    for attempt in range(1, total_attempts + 1):
+        try:
+            final_args = hk.run_before_tool(tool_name, call_args)
+            eb.emit("tool:start", tool_name, final_args)
+            raw_output = _invoke_with_timeout(fn, final_args, timeout_seconds)
+            final_output = hk.run_after_tool(tool_name, final_args, raw_output)
+            elapsed_ms = (time.perf_counter() - start) * 1000.0
+            if breaker is not None:
+                breaker.record_success(tool_name)
+            eb.emit("tool:finish", tool_name, final_args, final_output, elapsed_ms)
+            return ToolExecutionResult(
+                tool=tool_name,
+                args=final_args,
+                output=final_output,
+                duration_ms=elapsed_ms,
+                ok=True,
+                attempts=attempt,
+            )
+        except Exception as exc:
+            last_err = str(exc)
+            if breaker is not None:
+                breaker.record_failure(tool_name)
+            if isinstance(exc, CircuitOpenError):
+                break
+
+    elapsed_ms = (time.perf_counter() - start) * 1000.0
+    eb.emit("tool:error", tool_name, final_args, last_err)
+    return ToolExecutionResult(
+        tool=tool_name,
+        args=final_args,
+        output=None,
+        duration_ms=elapsed_ms,
+        ok=False,
+        error=last_err,
+        attempts=total_attempts,
+    )
