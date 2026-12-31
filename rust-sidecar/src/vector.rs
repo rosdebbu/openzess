@@ -61,6 +61,9 @@ pub fn cosine_similarity(a: &[f32], b: &[f32]) -> f32 {
     }
 
     let similarity = dot_product / (norm_a_sq.sqrt() * norm_b_sq.sqrt());
+    if !similarity.is_finite() {
+        return 0.0;
+    }
     similarity.clamp(-1.0, 1.0)
 }
 
@@ -123,6 +126,13 @@ mod tests {
         let v2 = vec![0.0, 1.0];
         let sim = cosine_similarity(&v1, &v2);
         assert!((sim - 0.0).abs() < 1e-5);
+    }
+
+    #[test]
+    fn test_cosine_similarity_handles_nan_and_mismatch() {
+        assert_eq!(cosine_similarity(&[1.0, f32::NAN], &[1.0, 2.0]), 0.0);
+        assert_eq!(cosine_similarity(&[1.0], &[1.0, 2.0]), 0.0);
+        assert_eq!(cosine_similarity(&[], &[]), 0.0);
     }
 
     #[test]
