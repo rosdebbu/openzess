@@ -249,15 +249,16 @@ export default function WarRoom() {
                                 m.id === reqId + targetRole ? { ...m, content: streamAccumulators[targetRole] } : m
                              ));
                         }
-                    } catch (e) {
+                    } catch {
                          // unparsable block chunk, safe to ignore
                     }
                 }
             }
         }
       }
-    } catch (error: any) {
-      setErrorPrompt(`Swarm Dispatch Error: ${error.message}`);
+    } catch (error: unknown) {
+      const message = error instanceof Error ? error.message : String(error);
+      setErrorPrompt(`Swarm Dispatch Error: ${message}`);
     } finally {
       setIsSwarmActive(false);
     }
