@@ -1,4 +1,19 @@
-export const PERSONAS: Record<string, any> = {
+export interface PersonaTools {
+  run_terminal_command: boolean;
+  search_the_web: boolean;
+  read_web_page: boolean;
+  create_file: boolean;
+  read_file: boolean;
+  edit_code: boolean;
+}
+
+export interface PersonaConfig {
+  name: string;
+  instruction: string;
+  tools: PersonaTools;
+}
+
+export const PERSONAS: Record<string, PersonaConfig> = {
   architect: {
     name: "The Architect",
     instruction: "You are openzess, a helpful AI coding assistant with a beautiful web UI. You can help the user by running terminal commands and managing their local file system directly. You are currently running on a Windows system. Use general Windows/PowerShell commands where appropriate.",
