@@ -486,12 +486,13 @@ export default function Chat() {
       }
 
       // Phase 3 trigger
-      if (streamedResponse && (window as any).electronAPI) {
-          (window as any).electronAPI.companionSpeak(streamedResponse);
+      const electronAPI = (window as Window & { electronAPI?: { companionSpeak?: (text: string) => void } }).electronAPI;
+      if (streamedResponse && electronAPI?.companionSpeak) {
+          electronAPI.companionSpeak(streamedResponse);
       }
-    } catch (error: any) {
+    } catch (error: unknown) {
       console.error(error);
-      const errMsg = error.message || 'Unknown error occurred.';
+      const errMsg = error instanceof Error ? error.message : 'Unknown error occurred.';
       setMessages(prev => [...prev, { id: 'err', role: 'agent', content: `Error: ${errMsg}` }]);
       if (errMsg.includes('API Key')) {
         window.dispatchEvent(new Event('open-settings'));
@@ -590,12 +591,14 @@ export default function Chat() {
          }
 
          // Phase 3 trigger
-         if (streamedResponse && (window as any).electronAPI) {
-             (window as any).electronAPI.companionSpeak(streamedResponse);
+         const electronAPI = (window as Window & { electronAPI?: { companionSpeak?: (text: string) => void } }).electronAPI;
+         if (streamedResponse && electronAPI?.companionSpeak) {
+             electronAPI.companionSpeak(streamedResponse);
          }
-      } catch (error: any) {
+      } catch (error: unknown) {
           console.error(error);
-          setMessages(prev => [...prev, { id: 'err', role: 'agent', content: `Error fulfilling execution: ${error.message}` }]);
+          const errMsg = error instanceof Error ? error.message : String(error);
+          setMessages(prev => [...prev, { id: 'err', role: 'agent', content: `Error fulfilling execution: ${errMsg}` }]);
       } finally {
           setIsLoading(false);
       }
@@ -751,7 +754,7 @@ export default function Chat() {
                           <ReactMarkdown 
                               remarkPlugins={[remarkGfm]}
                               components={{
-                                  code({ node, inline, className, children, ...props }: any) {
+                                  code({ inline, className, children, ...props }: React.HTMLAttributes<HTMLElement> & { inline?: boolean }) {
                                       const match = /language-(\w+)/.exec(className || '');
                                       const language = match ? match[1] : '';
                                       const isBlock = !inline && match;
