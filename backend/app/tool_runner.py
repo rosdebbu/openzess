@@ -12,11 +12,13 @@ import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
+from .budget_tracker import BudgetExceededError, BudgetTracker
 from .circuit_breaker import CircuitBreaker, CircuitOpenError
 from .event_bus import EventBus, event_bus
 from .guardrails import GuardrailRegistry, GuardrailTripwireError
 from .hook_registry import HookRegistry, hook_registry
 from .plugin_loader import ToolRegistrar, plugin_registry
+from .schema_validator import SchemaValidationError, validate_tool_args
 
 
 @dataclass
@@ -57,6 +59,8 @@ def run_tool(
     timeout_seconds: Optional[float] = None,
     breaker: Optional[CircuitBreaker] = None,
     guardrails: Optional[GuardrailRegistry] = None,
+    budget: Optional[BudgetTracker] = None,
+    validate_schema: bool = False,
 ) -> ToolExecutionResult:
     """Execute a registered tool through the harness middleware and event pipeline."""
     reg = registry if registry is not None else plugin_registry
@@ -88,8 +92,17 @@ def run_tool(
     for attempt in range(1, total_attempts + 1):
         try:
             final_args = hk.run_before_tool(tool_name, call_args)
+            if validate_schema:
+                schema = next(
+                    (s.get("function", {}).get("parameters", {}) for s in reg.schemas if s.get("function", {}).get("name") == tool_name),
+                    None,
+                )
+                if schema is not None:
+                    validate_tool_args(tool_name, final_args, schema)
             if guardrails is not None:
                 guardrails.check_input(tool_name, final_args)
+            if budget is not None:
+                budget.record_tool_call()
             eb.emit("tool:start", tool_name, final_args)
             raw_output = _invoke_with_timeout(fn, final_args, timeout_seconds)
             if guardrails is not None:
@@ -107,7 +120,7 @@ def run_tool(
                 ok=True,
                 attempts=attempt,
             )
-        except GuardrailTripwireError as exc:
+        except (GuardrailTripwireError, SchemaValidationError, BudgetExceededError) as exc:
             last_err = str(exc)
             break
         except Exception as exc:
