@@ -1,5 +1,6 @@
 """Unified entrypoint for Openzess Harness primitives (dsh-inspired)."""
 
+from .budget_tracker import BudgetExceededError, BudgetTracker
 from .circuit_breaker import CircuitBreaker, CircuitOpenError, circuit_breaker
 from .event_bus import EventBus, event_bus
 from .guardrails import (
@@ -16,6 +17,8 @@ from .tool_runner import ToolExecutionResult, run_tool
 from .trace_recorder import TraceRecorder
 
 __all__ = [
+    "BudgetExceededError",
+    "BudgetTracker",
     "CircuitBreaker",
     "CircuitOpenError",
     "EventBus",
