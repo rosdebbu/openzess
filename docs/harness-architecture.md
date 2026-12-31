@@ -36,3 +36,6 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 
 ## 8. Budget Tracking (`backend/app/budget_tracker.py`)
 - `BudgetTracker` enforces optional `max_tool_calls`, `max_tokens`, and `max_cost_usd` limits and raises `BudgetExceededError` to stop runaway agent loops.
+
+## 9. Session Checkpoints (`backend/app/checkpoints.py`)
+- `SessionCheckpointStore` saves deep-copied chronological state snapshots in memory or on disk so agent sessions can inspect, rewind, and resume.
