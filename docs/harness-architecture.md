@@ -58,3 +58,6 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 
 ## 15. Cooperative Cancellation (`backend/app/cancellation.py`)
 - `CancellationToken` signals cancellation across tool loops with `on_cancel` callbacks and aborts `run_tool` immediately without retrying (`HarnessCancelledError`).
+
+## 16. Run Metrics (`backend/app/harness_metrics.py`)
+- `HarnessMetrics` aggregates per-tool call counts, error counts, success rate, and `avg`/`p50`/`p95`/`max` latency from `EventBus` lifecycle events.
