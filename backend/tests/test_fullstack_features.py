@@ -205,6 +205,42 @@ class TestAuth:
         assert p2["bio"] == "Building autonomous AI agents."
         assert p2["preferences"]["persona"] == "coder"
 
+    def test_profile_validation_rejects_invalid_fields(self, client, auth_headers):
+        bad_name = client.put(
+            "/api/auth/profile",
+            json={"display_name": "a" * 101},
+            headers=auth_headers,
+        )
+        assert bad_name.status_code == 400
+
+        bad_url = client.put(
+            "/api/auth/profile",
+            json={"avatar_url": "javascript:alert(1)"},
+            headers=auth_headers,
+        )
+        assert bad_url.status_code == 400
+
+        long_bio = client.put(
+            "/api/auth/profile",
+            json={"bio": "b" * 2001},
+            headers=auth_headers,
+        )
+        assert long_bio.status_code == 400
+
+    def test_login_with_mixed_case_username(self, client):
+        suffix = str(time.time_ns())
+        username = f"MixedCase_{suffix}"
+        reg = client.post(
+            "/api/auth/register",
+            json={"email": f"mc{suffix}@test.dev", "username": username, "password": "password123"},
+        )
+        assert reg.status_code == 200
+        login = client.post(
+            "/api/auth/login",
+            json={"identifier": username, "password": "password123"},
+        )
+        assert login.status_code == 200
+
 
 # ══════════════════════════════════════════════════════════════════
 # RATE LIMITING
