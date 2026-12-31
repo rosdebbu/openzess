@@ -72,3 +72,6 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 
 ## 19. Agent Loop Driver (`backend/app/agent_loop.py`)
 - `run_agent_loop(planner, ...)` runs a bounded, checkpointed, cancellable tool-calling loop over any planner callable returning `{"tool": ..., "args": ...}` or `{"final": ...}`.
+
+## 20. Secret Redaction (`backend/app/secret_redactor.py`)
+- `redact_secrets(text)` and `redact_secrets_guardrail()` scrub bearer tokens, API keys, and credential assignments from tool outputs before logging or returning to the LLM.
