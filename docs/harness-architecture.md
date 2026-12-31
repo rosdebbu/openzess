@@ -39,3 +39,6 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 
 ## 9. Session Checkpoints (`backend/app/checkpoints.py`)
 - `SessionCheckpointStore` saves deep-copied chronological state snapshots in memory or on disk so agent sessions can inspect, rewind, and resume.
+
+## 10. Agent Handoffs (`backend/app/handoffs.py`)
+- `HandoffRouter` registers named specialist targets with optional scopes, emits `agent:handoff` / `agent:handoff_error` events, and returns structured `HandoffResult` objects.
