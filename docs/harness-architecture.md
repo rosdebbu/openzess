@@ -115,6 +115,10 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 - `ToolDeprecationRegistry` (`tool_deprecation.py`): deprecation notices for legacy tools.
 - `format_json_log` (`structured_log.py`): JSON log lines with automatic secret redaction.
 - `get_env_bool` / `get_env_int` (`safe_env.py`): typed environment readers with bounds.
+- `FeatureFlags` (`feature_flags.py`): runtime boolean feature toggles.
+- `ok_envelope` / `err_envelope` (`result_envelope.py`): uniform JSON response envelopes.
+- `hash_text` / `hash_json` (`content_hash.py`): deterministic SHA-256 deduplication digests.
+- `split_chunks` (`chunk_splitter.py`): overlapping RAG text chunking.
 
 ## Quickstart
 ```python
