@@ -55,8 +55,12 @@ export default function Tools() {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    setIsLoading(true);
-    axios.get('http://localhost:8000/api/tools').then(res => setTools(res.data.tools)).catch(console.error).finally(() => setIsLoading(false));
+    let active = true;
+    axios.get('http://localhost:8000/api/tools')
+      .then(res => { if (active) setTools(res.data.tools); })
+      .catch(console.error)
+      .finally(() => { if (active) setIsLoading(false); });
+    return () => { active = false; };
   }, []);
 
   const filteredTools = tools.filter(t =>
