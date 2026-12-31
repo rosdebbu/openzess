@@ -16,6 +16,7 @@ Configuration (environment):
 """
 
 import os
+import json
 import uuid
 import logging
 from datetime import datetime, timedelta, timezone
@@ -25,7 +26,7 @@ import bcrypt
 import jwt as pyjwt
 from fastapi import HTTPException, status, Security
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from sqlalchemy import Column, String, Integer, DateTime
+from sqlalchemy import Column, String, Integer, DateTime, func
 
 from .database import Base, _session
 
@@ -139,6 +140,8 @@ def get_current_user(credentials: Optional[HTTPAuthorizationCredentials] = Secur
         return User(
             id=user.id, email=user.email, username=user.username,
             password_hash="", is_admin=user.is_admin, is_active=user.is_active,
+            display_name=user.display_name, avatar_url=user.avatar_url,
+            bio=user.bio, preferences_json=user.preferences_json,
             created_at=user.created_at, last_login_at=user.last_login_at,
         )
 
@@ -179,7 +182,7 @@ def register_user(email: str, username: str, password: str, is_admin: bool = Fal
         user = User(
             id=str(uuid.uuid4()), email=email, username=username,
             password_hash=password_hash, is_admin=1 if is_admin else 0,
-            is_active=1, created_at=datetime.utcnow(),
+            is_active=1, created_at=datetime.now(timezone.utc),
         )
         db.add(user)
         snapshot = User(
@@ -201,7 +204,11 @@ def authenticate_user(identifier: str, password: str) -> dict:
     """Verify credentials (email OR username) and issue an access token."""
     identifier = (identifier or "").strip().lower()
     with _session() as db:
-        user = db.query(User).filter((User.email == identifier) | (User.username == identifier)).first()
+        user = (
+            db.query(User)
+            .filter((User.email == identifier) | (func.lower(User.username) == identifier))
+            .first()
+        )
         if not user or not verify_password(password, user.password_hash):
             # Uniform error - never reveal whether the account exists
             raise HTTPException(
@@ -210,13 +217,12 @@ def authenticate_user(identifier: str, password: str) -> dict:
             )
         if not user.is_active:
             raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="Account is deactivated.")
-        user.last_login_at = datetime.utcnow()
+        user.last_login_at = datetime.now(timezone.utc)
         snapshot = User(
             id=user.id, email=user.email, username=user.username,
-            password_hash=user.password_hash, is_admin=user.is_active and user.is_admin,
+            password_hash=user.password_hash, is_admin=user.is_admin,
             is_active=user.is_active, created_at=user.created_at, last_login_at=user.last_login_at,
         )
-        snapshot.is_admin = user.is_admin
     token = create_access_token(snapshot)
     return {
         "user": {"id": snapshot.id, "email": snapshot.email, "username": snapshot.username, "is_admin": bool(snapshot.is_admin)},
@@ -255,12 +261,11 @@ def get_user_profile(user_id: str) -> dict:
         user = db.query(User).filter(User.id == user_id).first()
         if not user:
             raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="User not found")
-        import json
         prefs = {}
         if user.preferences_json:
             try:
                 prefs = json.loads(user.preferences_json)
-            except Exception:
+            except (TypeError, ValueError):
                 prefs = {}
         return {
             "id": user.id,
