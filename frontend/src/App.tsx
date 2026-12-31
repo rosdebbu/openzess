@@ -215,6 +215,9 @@ function App() {
                 className="fixed inset-0 bg-black/50 backdrop-blur-sm flex items-center justify-center z-50 px-4"
               >
                 <motion.div 
+                  role="dialog"
+                  aria-modal="true"
+                  aria-label="Settings"
                   initial={{ y: 30, opacity: 0, scale: 0.95 }}
                   animate={{ y: 0, opacity: 1, scale: 1 }}
                   className="bg-[#F5F0EB] dark:bg-[#1E1C1C] border border-[#E2DAD2] dark:border-[#3A3838] rounded-2xl w-full max-w-4xl shadow-2xl flex flex-col overflow-hidden max-h-[90vh]"
