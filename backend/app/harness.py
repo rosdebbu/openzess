@@ -26,6 +26,7 @@ from .guardrails import (
 from .harness_context import HarnessContext
 from .harness_metrics import HarnessMetrics
 from .hook_registry import HookRegistry, hook_registry
+from .model_fallback import FallbackResult, ModelFallbackChain
 from .output_parser import parse_json_object
 from .parallel_runner import run_tools_parallel
 from .permissions import ToolPermissionPolicy
@@ -49,6 +50,7 @@ __all__ = [
     "DependencyError",
     "ErrorKind",
     "EventBus",
+    "FallbackResult",
     "GuardrailRegistry",
     "GuardrailTripwireError",
     "HandoffResult",
@@ -58,6 +60,7 @@ __all__ = [
     "HarnessMetrics",
     "HookRegistry",
     "MissingDependencyError",
+    "ModelFallbackChain",
     "PromptComposer",
     "SchemaValidationError",
     "SessionCheckpointStore",
