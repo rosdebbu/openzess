@@ -207,6 +207,8 @@ def check_rate_limit(
 
 
 def reset_rate_limits() -> None:
-    """Clear all buckets (used by tests)."""
+    """Clear all buckets and reset prune timer (used by tests)."""
+    global _last_prune
     with _lock:
         _hits.clear()
+        _last_prune = 0.0
