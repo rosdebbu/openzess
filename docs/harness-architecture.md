@@ -51,3 +51,7 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 
 ## 13. Tool Rate Limiting (`backend/app/tool_rate_limiter.py`)
 - `ToolRateLimiter` enforces per-tool sliding-window call quotas and raises `ToolRateLimitError` with `retry_after` when exceeded.
+
+## 14. Prompt Assembly & Context Window (`backend/app/prompt_composer.py`, `context_window.py`)
+- `PromptComposer` merges named, priority-ordered, scope-disposable system prompt sections.
+- `trim_messages_to_budget(messages, max_tokens)` preserves system prompts and retains the most recent turns that fit within the token budget.
