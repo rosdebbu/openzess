@@ -211,12 +211,13 @@ export default function DebateArena() {
                 }
             }
             
-        } catch (error: any) {
+        } catch (error: unknown) {
             console.error("Debate Error:", error);
+            const message = error instanceof Error ? error.message : String(error);
             setMessages(prev => [...prev, {
                 id: `error-${Date.now()}`,
                 role: 'system',
-                content: `Error connecting to debate server: ${error.message}`
+                content: `Error connecting to debate server: ${message}`
             }]);
         } finally {
             setIsDebating(false);
