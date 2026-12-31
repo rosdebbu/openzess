@@ -1621,6 +1621,7 @@ async def get_harness_status():
             "agent_loop",
             "secret_redactor",
             "permissions",
+            "model_fallback",
             "output_parser",
             "harness_context",
         ],
