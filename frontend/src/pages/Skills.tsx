@@ -143,7 +143,7 @@ export default function Skills() {
       if (res.data && res.data.persona) {
         const persona = res.data.persona;
         const customStored = localStorage.getItem('openzess_custom_skills');
-        let customMap: Record<string, any> = {};
+        let customMap: Record<string, { name: string; instruction: string; tools: ToolConfig }> = {};
         if (customStored) {
           try { customMap = JSON.parse(customStored); } catch(e) { console.error(e); }
         }
