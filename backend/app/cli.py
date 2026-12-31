@@ -4,7 +4,6 @@ Features 3D ASCII branding, categorized capabilities box, turn dividers,
 real-time token streaming, habit profiling, and bottom status line.
 """
 
-import json
 import os
 import sys
 import time
@@ -84,7 +83,7 @@ def render_dashboard_box(agent: OpenzessAgent, session_id: str):
 
     left_text = (
         f"{LIZARD_TOTEM}\n\n"
-        f" {LIZARD_PRIMARY}{BOLD}{agent.provider.upper()}{RESET} {DIM}·{RESET} {LIZARD_LIGHT}{agent.model_name.split('/')[-1]}{RESET}\n"
+        f" {LIZARD_PRIMARY}{BOLD}{agent.provider.upper()}{RESET} {DIM}·{RESET} {LIZARD_LIGHT}{(agent.model_name or 'default').split('/')[-1]}{RESET}\n"
         f" {DIM}Sandbox :{RESET} {CYAN}Debian 13 WSL (rossdeb){RESET}\n"
         f" {DIM}Engine  :{RESET} {LIZARD_OLIVE}70% Python + 30% Rust{RESET}\n"
         f" {DIM}Session :{RESET} {DIM}{session_id}{RESET}\n"
@@ -179,13 +178,17 @@ def run_cli():
                 gw_status = f"{DIM}|{RESET} {LIZARD_PRIMARY}Exp: {gw_badge}{RESET} "
 
             # Bottom status bar line
+            try:
+                memory_count = memory_collection.count() if memory_collection else 0
+            except Exception:
+                memory_count = 0
             status_line = (
                 f"{DIM}────────────────────────────────────────────────────────────────────────────{RESET}\n"
-                f"{LIZARD_PRIMARY}⚡ {agent.provider}:{agent.model_name.split('/')[-1]}{RESET} {DIM}|{RESET} "
+                f"{LIZARD_PRIMARY}⚡ {agent.provider}:{(agent.model_name or 'default').split('/')[-1]}{RESET} {DIM}|{RESET} "
                 f"{CYAN}Debian: rossdeb{RESET} {DIM}|{RESET} "
                 f"{LIZARD_OLIVE}Rust: 8100{RESET} "
                 f"{gw_status}{DIM}|{RESET} "
-                f"{LIZARD_LIGHT}Memory: {memory_collection.count() if memory_collection else 0} recs{RESET}\n"
+                f"{LIZARD_LIGHT}Memory: {memory_count} recs{RESET}\n"
                 f"{DIM}💡 Enter prompt · /skills · /habits · /model · /exp · /memory · Ctrl+C cancel{RESET}"
             )
             print(status_line)
@@ -230,7 +233,9 @@ def run_cli():
                     print(f"\n{LIZARD_PRIMARY}{BOLD}🧬 Hot-Loaded Skills & Plugins:{RESET}")
                     for schema in agent.tools:
                         fn = schema.get("function", {})
-                        print(f"  {CYAN}@{fn.get('name')}{RESET}: {DIM}{fn.get('description')[:75]}...{RESET}")
+                        desc = (fn.get("description") or "No description provided.").strip()
+                        preview = f"{desc[:75]}..." if len(desc) > 75 else desc
+                        print(f"  {CYAN}@{fn.get('name')}{RESET}: {DIM}{preview}{RESET}")
                     print()
                     continue
 
