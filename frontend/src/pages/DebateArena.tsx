@@ -64,9 +64,9 @@ export default function DebateArena() {
     const [showSettings, setShowSettings] = useState(false);
     
     // Status tracking
-    const [_currentRound, setCurrentRound] = useState(0);
+    const [, setCurrentRound] = useState(0);
     const [currentSpeaker, setCurrentSpeaker] = useState('');
-    const [_debatePhase, setDebatePhase] = useState('');
+    const [, setDebatePhase] = useState('');
     
     const messagesEndRef = useRef<HTMLDivElement>(null);
 
