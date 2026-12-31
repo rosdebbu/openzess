@@ -75,3 +75,6 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 
 ## 20. Secret Redaction (`backend/app/secret_redactor.py`)
 - `redact_secrets(text)` and `redact_secrets_guardrail()` scrub bearer tokens, API keys, and credential assignments from tool outputs before logging or returning to the LLM.
+
+## 21. Backoff Policies (`backend/app/backoff.py`)
+- `compute_backoff(attempt, base_seconds, factor, max_seconds, jitter)` computes bounded exponential delays for retry loops.
