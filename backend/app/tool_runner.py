@@ -14,6 +14,7 @@ from typing import Any, Dict, List, Optional
 
 from .circuit_breaker import CircuitBreaker, CircuitOpenError
 from .event_bus import EventBus, event_bus
+from .guardrails import GuardrailRegistry, GuardrailTripwireError
 from .hook_registry import HookRegistry, hook_registry
 from .plugin_loader import ToolRegistrar, plugin_registry
 
@@ -55,6 +56,7 @@ def run_tool(
     max_retries: int = 0,
     timeout_seconds: Optional[float] = None,
     breaker: Optional[CircuitBreaker] = None,
+    guardrails: Optional[GuardrailRegistry] = None,
 ) -> ToolExecutionResult:
     """Execute a registered tool through the harness middleware and event pipeline."""
     reg = registry if registry is not None else plugin_registry
@@ -86,8 +88,12 @@ def run_tool(
     for attempt in range(1, total_attempts + 1):
         try:
             final_args = hk.run_before_tool(tool_name, call_args)
+            if guardrails is not None:
+                guardrails.check_input(tool_name, final_args)
             eb.emit("tool:start", tool_name, final_args)
             raw_output = _invoke_with_timeout(fn, final_args, timeout_seconds)
+            if guardrails is not None:
+                raw_output = guardrails.check_output(tool_name, final_args, raw_output)
             final_output = hk.run_after_tool(tool_name, final_args, raw_output)
             elapsed_ms = (time.perf_counter() - start) * 1000.0
             if breaker is not None:
@@ -101,6 +107,9 @@ def run_tool(
                 ok=True,
                 attempts=attempt,
             )
+        except GuardrailTripwireError as exc:
+            last_err = str(exc)
+            break
         except Exception as exc:
             last_err = str(exc)
             if breaker is not None:
