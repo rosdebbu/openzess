@@ -2,6 +2,7 @@
 
 from .budget_tracker import BudgetExceededError, BudgetTracker
 from .checkpoints import SessionCheckpointStore
+from .context_window import estimate_tokens, trim_messages_to_budget
 from .circuit_breaker import CircuitBreaker, CircuitOpenError, circuit_breaker
 from .dependency_resolver import (
     DependencyCycleError,
@@ -21,6 +22,7 @@ from .guardrails import (
 from .harness_context import HarnessContext
 from .hook_registry import HookRegistry, hook_registry
 from .plugin_loader import ToolRegistrar, load_plugins, plugin_registry
+from .prompt_composer import PromptComposer
 from .schema_validator import SchemaValidationError, validate_tool_args
 from .tool_rate_limiter import ToolRateLimitError, ToolRateLimiter
 from .tool_runner import ToolExecutionResult, run_tool
@@ -41,6 +43,7 @@ __all__ = [
     "HarnessContext",
     "HookRegistry",
     "MissingDependencyError",
+    "PromptComposer",
     "SchemaValidationError",
     "SessionCheckpointStore",
     "ToolExecutionResult",
@@ -50,6 +53,7 @@ __all__ = [
     "TraceRecorder",
     "circuit_breaker",
     "deny_arg_substrings",
+    "estimate_tokens",
     "event_bus",
     "guardrail_registry",
     "hook_registry",
@@ -58,5 +62,6 @@ __all__ = [
     "plugin_registry",
     "resolve_load_order",
     "run_tool",
+    "trim_messages_to_budget",
     "validate_tool_args",
 ]
