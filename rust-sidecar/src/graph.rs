@@ -80,8 +80,11 @@ pub fn find_shortest_path(req: PathRequest) -> PathResponse {
     // Build adjacency list (undirected for connectivity search)
     let mut adj: HashMap<&str, Vec<&str>> = HashMap::new();
     for link in &req.graph.links {
-        let s = link.source.as_str();
-        let t = link.target.as_str();
+        let s = link.source.trim();
+        let t = link.target.trim();
+        if s.is_empty() || t.is_empty() {
+            continue;
+        }
         adj.entry(s).or_default().push(t);
         adj.entry(t).or_default().push(s);
     }
