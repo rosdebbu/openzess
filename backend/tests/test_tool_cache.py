@@ -36,3 +36,27 @@ def test_tool_result_cache_expires_and_evicts():
     cache.set("c", {}, 3, ttl_seconds=10.0)
     assert cache.get("a", {}) == (False, None)
     assert cache.get("c", {}) == (True, 3)
+
+
+def test_run_tool_uses_cache_and_rate_limiter():
+    from app.harness import EventBus, HookRegistry, ToolRateLimiter, ToolRegistrar, run_tool
+
+    reg = ToolRegistrar()
+    cache = ToolResultCache(ttl_seconds=10.0)
+    limiter = ToolRateLimiter(default_limit=1, window_seconds=10.0)
+    calls = {"count": 0}
+
+    @reg.register("fetch", "Fetches value", {"properties": {}, "required": ["k"]})
+    def fetch(k: str) -> str:
+        calls["count"] += 1
+        return f"val:{k}"
+
+    first = run_tool("fetch", {"k": "1"}, registry=reg, hooks=HookRegistry(), bus=EventBus(), cache=cache, rate_limiter=limiter)
+    second = run_tool("fetch", {"k": "1"}, registry=reg, hooks=HookRegistry(), bus=EventBus(), cache=cache, rate_limiter=limiter)
+    third = run_tool("fetch", {"k": "2"}, registry=reg, hooks=HookRegistry(), bus=EventBus(), cache=cache, rate_limiter=limiter)
+
+    assert first.output == "val:1"
+    assert second.output == "val:1"
+    assert calls["count"] == 1
+    assert third.ok is False
+    assert "rate limit exceeded" in (third.error or "").lower()
