@@ -27,6 +27,7 @@ from .hook_registry import HookRegistry, hook_registry
 from .plugin_loader import ToolRegistrar, load_plugins, plugin_registry
 from .prompt_composer import PromptComposer
 from .schema_validator import SchemaValidationError, validate_tool_args
+from .tool_cache import ToolResultCache
 from .tool_rate_limiter import ToolRateLimitError, ToolRateLimiter
 from .tool_runner import ToolExecutionResult, run_tool
 from .trace_recorder import TraceRecorder
@@ -57,6 +58,7 @@ __all__ = [
     "ToolRateLimitError",
     "ToolRateLimiter",
     "ToolRegistrar",
+    "ToolResultCache",
     "TraceRecorder",
     "circuit_breaker",
     "classify_error",
