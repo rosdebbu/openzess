@@ -37,17 +37,13 @@ if (typeof window !== 'undefined') {
 // ── Global Shielding & Safe Web Fallbacks ──
 // Prevents console crashes if external scripts or DevTools test undefined electron APIs
 if (typeof window !== 'undefined') {
-  if (!(window as any).electronAPI) {
-    (window as any).electronAPI = {
-      isElectron: false,
-      isWeb: true,
+  if (!window.electronAPI) {
+    window.electronAPI = {
+      spawnCompanion: () => {},
       onLoadVrm: () => {},
       onGlobalMouseMove: () => {},
       onAgentSpeak: () => {},
-      companionSpeak: () => {},
-      minimize: () => {},
-      maximize: () => {},
-      close: () => {},
+      closeCompanion: () => {},
     };
   }
 
