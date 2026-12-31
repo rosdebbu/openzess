@@ -66,3 +66,6 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 - `classify_error(err)` maps failures into `ErrorKind` (`cancelled`, `validation`, `auth`, `rate_limit`, `timeout`, `transient`, `permanent`).
 - `run_tool(..., retry_only_retryable=True)` fails fast on non-retryable errors.
 - `GET /api/harness/status` exposes plugin diagnostics and the active harness module inventory.
+
+## 18. Tool Result Cache (`backend/app/tool_cache.py`)
+- `ToolResultCache` caches deep-copied results of idempotent tool calls with TTL expiration, bounded size eviction, and per-tool invalidation.
