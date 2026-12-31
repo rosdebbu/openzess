@@ -15,3 +15,7 @@ Openzess adopts core composability patterns inspired by [`deepseek-ai/deepseek-h
 ## 3. HarnessContext Fibers (`backend/app/harness_context.py`)
 - `HarnessContext` bundles a `scope`, `EventBus`, `ToolRegistrar`, and optional `allow_tools` / `deny_tools`.
 - Supports nested `child(name, deny_tools=...)` fibers that inherit parent restrictions and dispose automatically when the parent exits (`with HarnessContext(...) as ctx:`).
+
+## 4. Middleware Hooks (`backend/app/hook_registry.py`) & Facade (`backend/app/harness.py`)
+- `HookRegistry` provides priority-ordered, scope-disposable `before_tool` and `after_tool` middleware hooks.
+- Import everything from `app.harness` (`HarnessContext`, `EventBus`, `HookRegistry`, `ToolRegistrar`, and their default singletons).
