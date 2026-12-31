@@ -86,6 +86,9 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 ## 23. Parallel Tool Dispatch (`backend/app/parallel_runner.py`)
 - `run_tools_parallel(calls, max_workers=4, ...)` executes independent tool calls concurrently while preserving input order and isolating failures.
 
+## 24. Structured Output Parsing (`backend/app/output_parser.py`)
+- `parse_json_object(text)` extracts valid JSON objects from markdown fences or prose-wrapped LLM outputs.
+
 ## Quickstart
 ```python
 from app.harness import (
