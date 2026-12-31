@@ -23,7 +23,7 @@ Openzess adopts core composability patterns inspired by [`deepseek-ai/deepseek-h
 ## 5. Execution Pipeline (`backend/app/tool_runner.py`) & Tracing (`backend/app/trace_recorder.py`)
 - `run_tool(name, args, ...)` resolves scoped tools, runs `before_tool`/`after_tool` hooks, emits `tool:start`/`tool:finish`/`tool:error`, and returns a `ToolExecutionResult` with `duration_ms`.
 - `HarnessContext.execute_tool(name, args)` binds the pipeline to the context's restrictions and auto-disposes its hooks/listeners on exit.
-- `TraceRecorder` attaches to any `EventBus`, caps retained entries, and exports JSONL session logs.
+- `TraceRecorder` attaches to any `EventBus`, caps retained entries, and exports JSONL session logs (with optional `redact=True` secret scrubbing).
 
 ## 6. Resilience (`backend/app/circuit_breaker.py` & `tool_runner.py`)
 Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
