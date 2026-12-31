@@ -48,3 +48,6 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 
 ## 12. Dependency Resolution (`backend/app/dependency_resolver.py`)
 - `resolve_load_order(deps)` computes a deterministic topological load order and raises `MissingDependencyError` or `DependencyCycleError` on invalid graphs.
+
+## 13. Tool Rate Limiting (`backend/app/tool_rate_limiter.py`)
+- `ToolRateLimiter` enforces per-tool sliding-window call quotas and raises `ToolRateLimitError` with `retry_after` when exceeded.
