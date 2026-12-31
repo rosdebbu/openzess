@@ -55,3 +55,21 @@ def test_trace_recorder_redacts_secrets_in_jsonl():
     jsonl = recorder.to_jsonl()
     assert "sk-1234567890" not in jsonl
     assert "[REDACTED_API_KEY]" in jsonl
+
+
+def test_replay_trace_rebuilds_events_on_bus():
+    from app.trace_recorder import replay_trace
+
+    src_rec = TraceRecorder()
+    src_rec.record("tool:start", ["ping", {}])
+    src_rec.record("tool:finish", ["ping", {}, "pong", 1.5])
+    payload = src_rec.to_jsonl()
+
+    target_bus = EventBus()
+    seen = []
+    target_bus.on("tool:start", lambda name, _args: seen.append(("start", name)))
+    target_bus.on("tool:finish", lambda name, _args, out, _ms: seen.append(("finish", name, out)))
+
+    count = replay_trace(payload, bus=target_bus)
+    assert count == 2
+    assert seen == [("start", "ping"), ("finish", "ping", "pong")]
