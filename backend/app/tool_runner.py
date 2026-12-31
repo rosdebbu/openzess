@@ -12,6 +12,7 @@ import time
 from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
+from .backoff import compute_backoff
 from .budget_tracker import BudgetExceededError, BudgetTracker
 from .cancellation import CancellationToken, HarnessCancelledError
 from .circuit_breaker import CircuitBreaker, CircuitOpenError
@@ -69,6 +70,8 @@ def run_tool(
     retry_only_retryable: bool = False,
     cache: Optional[ToolResultCache] = None,
     rate_limiter: Optional[ToolRateLimiter] = None,
+    retry_base_seconds: float = 0.0,
+    retry_max_seconds: float = 5.0,
 ) -> ToolExecutionResult:
     """Execute a registered tool through the harness middleware and event pipeline."""
     reg = registry if registry is not None else plugin_registry
@@ -164,6 +167,15 @@ def run_tool(
                 break
             if retry_only_retryable and not is_retryable(exc):
                 break
+            if attempt < total_attempts and retry_base_seconds > 0.0:
+                delay = compute_backoff(
+                    attempt,
+                    base_seconds=retry_base_seconds,
+                    max_seconds=retry_max_seconds,
+                )
+                if cancel_token is not None:
+                    cancel_token.raise_if_cancelled()
+                time.sleep(delay)
 
     elapsed_ms = (time.perf_counter() - start) * 1000.0
     eb.emit("tool:error", tool_name, final_args, last_err)
