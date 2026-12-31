@@ -49,7 +49,7 @@ export default function Channels() {
   useEffect(() => {
     if (!scrollRef.current) return;
     const observer = new ResizeObserver(entries => {
-      for (let entry of entries) {
+      for (const entry of entries) {
         setContainerWidth(entry.contentRect.width);
       }
     });
@@ -71,7 +71,7 @@ export default function Channels() {
     // Load the real agent-activity feed (recent messages + error count)
     axios.get('http://localhost:8000/api/activity')
       .then(res => {
-        const feed = (res.data.feed || []) as any[];
+        const feed = (res.data.feed || []) as Array<{ id: string | number; role?: string; content?: string; created_at?: string }>;
         setFeedMessages(feed.map((m) => {
           const role = m.role || 'agent';
           const sender = role === 'user' ? 'You' : role === 'tool' ? 'Tool Runner' : (role.startsWith('agent:') ? role.slice(6) : 'Agent');
@@ -116,8 +116,8 @@ export default function Channels() {
           setIsTelegramRunning(true);
           showToast("Telegram Bridge is now securely listening!", "success");
        }
-    } catch(err: any) {
-       const errorMessage = err.response?.data?.detail || "Failed to toggle Telegram Bridge.";
+    } catch (err: unknown) {
+       const errorMessage = axios.isAxiosError(err) ? (err.response?.data?.detail || "Failed to toggle Telegram Bridge.") : "Failed to toggle Telegram Bridge.";
        showToast(errorMessage, "error");
     } finally {
        setIsToggling(false);
@@ -147,8 +147,8 @@ export default function Channels() {
           setIsDiscordRunning(true);
           showToast("Discord Bridge is now securely listening!", "success");
        }
-    } catch(err: any) {
-       const errorMessage = err.response?.data?.detail || "Failed to toggle Discord Bridge.";
+    } catch (err: unknown) {
+       const errorMessage = axios.isAxiosError(err) ? (err.response?.data?.detail || "Failed to toggle Discord Bridge.") : "Failed to toggle Discord Bridge.";
        showToast(errorMessage, "error");
     } finally {
        setIsToggling(false);
