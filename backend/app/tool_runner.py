@@ -20,6 +20,7 @@ from .error_classifier import is_retryable
 from .event_bus import EventBus, event_bus
 from .guardrails import GuardrailRegistry, GuardrailTripwireError
 from .hook_registry import HookRegistry, hook_registry
+from .permissions import ToolPermissionPolicy
 from .plugin_loader import ToolRegistrar, plugin_registry
 from .schema_validator import SchemaValidationError, validate_tool_args
 from .tool_cache import ToolResultCache
@@ -72,12 +73,20 @@ def run_tool(
     rate_limiter: Optional[ToolRateLimiter] = None,
     retry_base_seconds: float = 0.0,
     retry_max_seconds: float = 5.0,
+    permission_policy: Optional[ToolPermissionPolicy] = None,
 ) -> ToolExecutionResult:
     """Execute a registered tool through the harness middleware and event pipeline."""
     reg = registry if registry is not None else plugin_registry
     hk = hooks if hooks is not None else hook_registry
     eb = bus if bus is not None else event_bus
     call_args = dict(args) if args else {}
+
+    if permission_policy is not None and not permission_policy.is_allowed(tool_name):
+        err = f"Tool '{tool_name}' is denied by permission policy."
+        eb.emit("tool:error", tool_name, call_args, err)
+        return ToolExecutionResult(
+            tool=tool_name, args=call_args, output=None, duration_ms=0.0, ok=False, error=err
+        )
 
     funcs = reg.get_funcs(allow=allow_tools, deny=deny_tools)
     fn = funcs.get(tool_name)
