@@ -21,6 +21,8 @@ from .guardrails import GuardrailRegistry, GuardrailTripwireError
 from .hook_registry import HookRegistry, hook_registry
 from .plugin_loader import ToolRegistrar, plugin_registry
 from .schema_validator import SchemaValidationError, validate_tool_args
+from .tool_cache import ToolResultCache
+from .tool_rate_limiter import ToolRateLimitError, ToolRateLimiter
 
 
 @dataclass
@@ -65,6 +67,8 @@ def run_tool(
     validate_schema: bool = False,
     cancel_token: Optional[CancellationToken] = None,
     retry_only_retryable: bool = False,
+    cache: Optional[ToolResultCache] = None,
+    rate_limiter: Optional[ToolRateLimiter] = None,
 ) -> ToolExecutionResult:
     """Execute a registered tool through the harness middleware and event pipeline."""
     reg = registry if registry is not None else plugin_registry
@@ -107,6 +111,21 @@ def run_tool(
                     validate_tool_args(tool_name, final_args, schema)
             if guardrails is not None:
                 guardrails.check_input(tool_name, final_args)
+            if cache is not None:
+                hit, cached_val = cache.get(tool_name, final_args)
+                if hit:
+                    elapsed_ms = (time.perf_counter() - start) * 1000.0
+                    eb.emit("tool:finish", tool_name, final_args, cached_val, elapsed_ms)
+                    return ToolExecutionResult(
+                        tool=tool_name,
+                        args=final_args,
+                        output=cached_val,
+                        duration_ms=elapsed_ms,
+                        ok=True,
+                        attempts=attempt,
+                    )
+            if rate_limiter is not None:
+                rate_limiter.acquire(tool_name)
             if budget is not None:
                 budget.record_tool_call()
             eb.emit("tool:start", tool_name, final_args)
@@ -114,6 +133,8 @@ def run_tool(
             if guardrails is not None:
                 raw_output = guardrails.check_output(tool_name, final_args, raw_output)
             final_output = hk.run_after_tool(tool_name, final_args, raw_output)
+            if cache is not None:
+                cache.set(tool_name, final_args, final_output)
             elapsed_ms = (time.perf_counter() - start) * 1000.0
             if breaker is not None:
                 breaker.record_success(tool_name)
@@ -131,6 +152,7 @@ def run_tool(
             SchemaValidationError,
             BudgetExceededError,
             HarnessCancelledError,
+            ToolRateLimitError,
         ) as exc:
             last_err = str(exc)
             break
