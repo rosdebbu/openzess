@@ -1614,6 +1614,7 @@ async def get_harness_status():
             "cancellation",
             "harness_metrics",
             "error_classifier",
+            "backoff",
             "trace_recorder",
             "tool_runner",
             "agent_loop",
