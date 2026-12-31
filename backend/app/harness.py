@@ -15,6 +15,7 @@ from .guardrails import (
 from .harness_context import HarnessContext
 from .hook_registry import HookRegistry, hook_registry
 from .plugin_loader import ToolRegistrar, load_plugins, plugin_registry
+from .schema_validator import SchemaValidationError, validate_tool_args
 from .tool_runner import ToolExecutionResult, run_tool
 from .trace_recorder import TraceRecorder
 
@@ -30,6 +31,7 @@ __all__ = [
     "HandoffRouter",
     "HarnessContext",
     "HookRegistry",
+    "SchemaValidationError",
     "SessionCheckpointStore",
     "ToolExecutionResult",
     "ToolRegistrar",
@@ -43,4 +45,5 @@ __all__ = [
     "max_output_length",
     "plugin_registry",
     "run_tool",
+    "validate_tool_args",
 ]
