@@ -15,6 +15,7 @@ from typing import Any, Dict, List, Optional
 from .budget_tracker import BudgetExceededError, BudgetTracker
 from .cancellation import CancellationToken, HarnessCancelledError
 from .circuit_breaker import CircuitBreaker, CircuitOpenError
+from .error_classifier import is_retryable
 from .event_bus import EventBus, event_bus
 from .guardrails import GuardrailRegistry, GuardrailTripwireError
 from .hook_registry import HookRegistry, hook_registry
@@ -63,6 +64,7 @@ def run_tool(
     budget: Optional[BudgetTracker] = None,
     validate_schema: bool = False,
     cancel_token: Optional[CancellationToken] = None,
+    retry_only_retryable: bool = False,
 ) -> ToolExecutionResult:
     """Execute a registered tool through the harness middleware and event pipeline."""
     reg = registry if registry is not None else plugin_registry
@@ -137,6 +139,8 @@ def run_tool(
             if breaker is not None:
                 breaker.record_failure(tool_name)
             if isinstance(exc, CircuitOpenError):
+                break
+            if retry_only_retryable and not is_retryable(exc):
                 break
 
     elapsed_ms = (time.perf_counter() - start) * 1000.0
