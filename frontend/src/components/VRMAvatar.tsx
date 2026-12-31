@@ -62,13 +62,14 @@ export default function VRMAvatar({ url, audioVolume = 0, currentEmotion = 'neut
 
     return () => {
       if (currentVrm) {
-         currentVrm.scene.traverse((obj: any) => {
-            if (obj.geometry) obj.geometry.dispose();
-            if (obj.material) {
-               if (Array.isArray(obj.material)) {
-                  obj.material.forEach((m: any) => m.dispose());
+         currentVrm.scene.traverse((obj: THREE.Object3D) => {
+            const mesh = obj as THREE.Mesh;
+            if (mesh.geometry) mesh.geometry.dispose();
+            if (mesh.material) {
+               if (Array.isArray(mesh.material)) {
+                  mesh.material.forEach((m: THREE.Material) => m.dispose());
                } else {
-                  obj.material.dispose();
+                  mesh.material.dispose();
                }
             }
          });
