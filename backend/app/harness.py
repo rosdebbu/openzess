@@ -18,6 +18,7 @@ from .diff_preview import unified_diff_preview
 from .error_classifier import ErrorKind, classify_error, is_retryable
 from .event_bus import EventBus, event_bus
 from .event_filter import subscribe_matching
+from .event_history import EventHistoryBuffer
 from .handoffs import HandoffResult, HandoffRouter
 from .health_checks import HealthCheckRegistry
 from .guardrails import (
@@ -43,13 +44,16 @@ from .retry_policy import RetryPolicy
 from .run_clock import RunClock
 from .run_id import new_run_id
 from .run_summary import summarize_run
+from .safe_env import get_env_bool, get_env_int
 from .schema_validator import SchemaValidationError, validate_tool_args
 from .secret_redactor import redact_secrets, redact_secrets_guardrail
 from .session_tags import SessionTagStore
+from .structured_log import format_json_log
 from .task_queue import TaskQueue
 from .text_truncator import truncate_head_tail
 from .tool_aliases import ToolAliasMap
 from .tool_cache import ToolResultCache
+from .tool_deprecation import ToolDeprecationRegistry
 from .tool_manifest import build_tool_manifest
 from .tool_rate_limiter import ToolRateLimitError, ToolRateLimiter
 from .tool_runner import ToolExecutionResult, run_tool
@@ -66,6 +70,7 @@ __all__ = [
     "DependencyError",
     "ErrorKind",
     "EventBus",
+    "EventHistoryBuffer",
     "FallbackResult",
     "GuardrailRegistry",
     "GuardrailTripwireError",
@@ -89,6 +94,7 @@ __all__ = [
     "SessionTagStore",
     "TaskQueue",
     "ToolAliasMap",
+    "ToolDeprecationRegistry",
     "ToolExecutionResult",
     "ToolPermissionPolicy",
     "ToolRateLimitError",
@@ -104,6 +110,9 @@ __all__ = [
     "detect_prompt_injection",
     "estimate_tokens",
     "event_bus",
+    "format_json_log",
+    "get_env_bool",
+    "get_env_int",
     "guardrail_registry",
     "hook_registry",
     "is_retryable",
