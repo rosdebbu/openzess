@@ -1586,6 +1586,12 @@ async def get_brain_skills():
                     
     return {"skills": skills, "total_tools": len(plugin_registry.funcs)}
 
+@app.get("/api/plugins/diagnostics")
+async def get_plugin_diagnostics():
+    """Returns loaded plugins, tool-to-source mapping, and any load errors."""
+    return plugin_registry.get_diagnostics()
+
+
 @app.post("/api/brain/skills/reload")
 async def reload_brain_skills():
     """Hot-reloads all plugins in memory."""
