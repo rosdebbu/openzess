@@ -1617,6 +1617,7 @@ async def get_harness_status():
             "backoff",
             "trace_recorder",
             "tool_runner",
+            "parallel_runner",
             "agent_loop",
             "secret_redactor",
             "permissions",
