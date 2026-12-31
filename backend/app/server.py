@@ -1607,6 +1607,7 @@ async def get_harness_status():
             "handoffs",
             "schema_validator",
             "dependency_resolver",
+            "tool_cache",
             "tool_rate_limiter",
             "prompt_composer",
             "context_window",
