@@ -1,6 +1,6 @@
 import { useState, useEffect, lazy, Suspense } from 'react';
 import { BrowserRouter, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom';
-import { Key, Bot, Settings as SettingsIcon, TerminalSquare, Globe, BookOpen, FilePlus, FileText, FileCode2, ShieldCheck } from 'lucide-react';
+import { Key, Bot, Settings as SettingsIcon, TerminalSquare, Globe, BookOpen, FilePlus, FileText, FileCode2, ShieldCheck, User } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 import Sidebar from './components/Sidebar';
@@ -9,6 +9,7 @@ import SeoManager from './components/SeoManager';
 import { ThemeProvider } from './contexts/ThemeContext';
 import { ToastProvider } from './contexts/ToastContext';
 import PageTransition from './components/PageTransition';
+import ProfileSettingsSection from './components/ProfileSettingsSection';
 import { PERSONAS } from './utils/personas';
 
 // Lazy-loaded routes for code splitting and instant initial page load
@@ -79,7 +80,7 @@ function App() {
   const [autoApprove, setAutoApprove] = useState(() => localStorage.getItem('openzess_auto_approve') === 'true');
   
   const [showSettings, setShowSettings] = useState(false);
-  const [activeTab, setActiveTab] = useState<'general' | 'persona'>('general');
+  const [activeTab, setActiveTab] = useState<'general' | 'persona' | 'profile'>('general');
 
   const [persona, setPersona] = useState(localStorage.getItem('openzess_persona') || 'architect');
   const [systemInstruction, setSystemInstruction] = useState(
@@ -228,6 +229,12 @@ function App() {
                   >
                     <Bot size={18} /> Agent Persona
                   </button>
+                  <button 
+                    onClick={() => setActiveTab('profile')}
+                    className={`flex-1 py-4 flex items-center justify-center gap-2 font-medium transition-colors ${activeTab === 'profile' ? 'text-brand border-b-2 border-brand bg-brand/5' : 'text-neutral-500 hover:text-neutral-800 dark:hover:text-neutral-200'}`}
+                  >
+                    <User size={18} /> Profile
+                  </button>
                 </div>
 
                 <div className="p-8 overflow-y-auto custom-scrollbar flex-1">
@@ -310,6 +317,16 @@ function App() {
                           />
                         </button>
                       </div>
+                    </motion.div>
+                  ) : activeTab === 'profile' ? (
+                    <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
+                      {localStorage.getItem('openzess_auth_token') ? (
+                        <ProfileSettingsSection token={localStorage.getItem('openzess_auth_token') || ''} />
+                      ) : (
+                        <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                          Sign in to manage your profile and synced workspace preferences.
+                        </p>
+                      )}
                     </motion.div>
                   ) : (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="flex flex-col gap-6">
