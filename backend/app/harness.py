@@ -3,6 +3,12 @@
 from .budget_tracker import BudgetExceededError, BudgetTracker
 from .checkpoints import SessionCheckpointStore
 from .circuit_breaker import CircuitBreaker, CircuitOpenError, circuit_breaker
+from .dependency_resolver import (
+    DependencyCycleError,
+    DependencyError,
+    MissingDependencyError,
+    resolve_load_order,
+)
 from .event_bus import EventBus, event_bus
 from .handoffs import HandoffResult, HandoffRouter
 from .guardrails import (
@@ -24,6 +30,8 @@ __all__ = [
     "BudgetTracker",
     "CircuitBreaker",
     "CircuitOpenError",
+    "DependencyCycleError",
+    "DependencyError",
     "EventBus",
     "GuardrailRegistry",
     "GuardrailTripwireError",
@@ -31,6 +39,7 @@ __all__ = [
     "HandoffRouter",
     "HarnessContext",
     "HookRegistry",
+    "MissingDependencyError",
     "SchemaValidationError",
     "SessionCheckpointStore",
     "ToolExecutionResult",
@@ -44,6 +53,7 @@ __all__ = [
     "load_plugins",
     "max_output_length",
     "plugin_registry",
+    "resolve_load_order",
     "run_tool",
     "validate_tool_args",
 ]
