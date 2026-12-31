@@ -28,6 +28,7 @@ from .hook_registry import HookRegistry, hook_registry
 from .plugin_loader import ToolRegistrar, load_plugins, plugin_registry
 from .prompt_composer import PromptComposer
 from .schema_validator import SchemaValidationError, validate_tool_args
+from .secret_redactor import redact_secrets, redact_secrets_guardrail
 from .tool_cache import ToolResultCache
 from .tool_rate_limiter import ToolRateLimitError, ToolRateLimiter
 from .tool_runner import ToolExecutionResult, run_tool
@@ -73,6 +74,8 @@ __all__ = [
     "load_plugins",
     "max_output_length",
     "plugin_registry",
+    "redact_secrets",
+    "redact_secrets_guardrail",
     "resolve_load_order",
     "run_agent_loop",
     "run_tool",
