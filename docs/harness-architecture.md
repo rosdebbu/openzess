@@ -55,3 +55,6 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 ## 14. Prompt Assembly & Context Window (`backend/app/prompt_composer.py`, `context_window.py`)
 - `PromptComposer` merges named, priority-ordered, scope-disposable system prompt sections.
 - `trim_messages_to_budget(messages, max_tokens)` preserves system prompts and retains the most recent turns that fit within the token budget.
+
+## 15. Cooperative Cancellation (`backend/app/cancellation.py`)
+- `CancellationToken` signals cancellation across tool loops with `on_cancel` callbacks and aborts `run_tool` immediately without retrying (`HarnessCancelledError`).
