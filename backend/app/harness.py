@@ -21,6 +21,7 @@ from .guardrails import (
     max_output_length,
 )
 from .harness_context import HarnessContext
+from .harness_metrics import HarnessMetrics
 from .hook_registry import HookRegistry, hook_registry
 from .plugin_loader import ToolRegistrar, load_plugins, plugin_registry
 from .prompt_composer import PromptComposer
@@ -44,6 +45,7 @@ __all__ = [
     "HandoffRouter",
     "HarnessCancelledError",
     "HarnessContext",
+    "HarnessMetrics",
     "HookRegistry",
     "MissingDependencyError",
     "PromptComposer",
