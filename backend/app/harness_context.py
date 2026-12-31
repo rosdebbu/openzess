@@ -12,6 +12,7 @@ Provides a clean lifecycle container for plugins, agents, or sessions:
 from typing import Any, Callable, Dict, List, Optional
 
 from .event_bus import EventBus, event_bus
+from .guardrails import GuardrailRegistry, guardrail_registry
 from .hook_registry import HookRegistry, hook_registry
 from .plugin_loader import ToolRegistrar, plugin_registry
 from .tool_runner import ToolExecutionResult, run_tool
@@ -24,6 +25,7 @@ class HarnessContext:
         bus: Optional[EventBus] = None,
         registry: Optional[ToolRegistrar] = None,
         hooks: Optional[HookRegistry] = None,
+        guardrails: Optional[GuardrailRegistry] = None,
         allow_tools: Optional[List[str]] = None,
         deny_tools: Optional[List[str]] = None,
     ) -> None:
@@ -31,6 +33,7 @@ class HarnessContext:
         self.bus = bus if bus is not None else event_bus
         self.registry = registry if registry is not None else plugin_registry
         self.hooks = hooks if hooks is not None else hook_registry
+        self.guardrails = guardrails if guardrails is not None else guardrail_registry
         self._allow_tools = list(allow_tools) if allow_tools is not None else None
         self._deny_tools = list(deny_tools) if deny_tools is not None else None
         self._disposers: List[Callable[[], None]] = []
@@ -67,6 +70,8 @@ class HarnessContext:
             scope=f"{self.scope}:{name}",
             bus=self.bus,
             registry=self.registry,
+            hooks=self.hooks,
+            guardrails=self.guardrails,
             allow_tools=sub_allow,
             deny_tools=sub_deny,
         )
@@ -91,6 +96,7 @@ class HarnessContext:
             registry=self.registry,
             hooks=self.hooks,
             bus=self.bus,
+            guardrails=self.guardrails,
             allow_tools=self._allow_tools,
             deny_tools=self._deny_tools,
         )
@@ -109,6 +115,7 @@ class HarnessContext:
             except Exception:
                 pass
         self._disposers.clear()
+        self.guardrails.dispose_scope(self.scope)
         self.hooks.dispose_scope(self.scope)
         self.bus.dispose_scope(self.scope)
 
