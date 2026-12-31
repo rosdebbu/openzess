@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { Layers, Folder, Database, Globe, PlusCircle, Server, CheckCircle, Info, Box } from 'lucide-react';
+import { Layers, Folder, Database, Globe, PlusCircle, Server, CheckCircle, Info, Box, type LucideIcon } from 'lucide-react';
 import axios from 'axios';
 
 interface PluginCard {
@@ -8,7 +8,7 @@ interface PluginCard {
   name: string;
   developer: string;
   description: string;
-  icon: any;
+  icon: LucideIcon;
   iconColor: string;
   command: string;
   args: string[];
@@ -77,7 +77,7 @@ const MARKETPLACE_PLUGINS: PluginCard[] = [
 ];
 
 export default function Marketplace() {
-  const [installedServers, setInstalledServers] = useState<any[]>([]);
+  const [installedServers, setInstalledServers] = useState<Array<{ id: string; name?: string }>>([]);
   const [installing, setInstalling] = useState<string | null>(null);
 
   const fetchInstalled = async () => {
