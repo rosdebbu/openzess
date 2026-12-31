@@ -1619,6 +1619,7 @@ async def get_harness_status():
             "tool_runner",
             "agent_loop",
             "secret_redactor",
+            "permissions",
             "harness_context",
         ],
     }
