@@ -99,3 +99,22 @@ class TraceRecorder:
         for d in self._disposers:
             d()
         self._disposers.clear()
+
+
+def replay_trace(jsonl_text: str, bus: Optional[EventBus] = None) -> int:
+    """Replay JSONL trace entries onto `bus` for offline debugging or metrics rebuild."""
+    target = bus if bus is not None else event_bus
+    replayed = 0
+    for line in (jsonl_text or "").splitlines():
+        raw = line.strip()
+        if not raw:
+            continue
+        entry = json.loads(raw)
+        event_name = entry.get("event")
+        if not event_name:
+            continue
+        args = entry.get("args") or []
+        kwargs = entry.get("kwargs") or {}
+        target.emit(event_name, *args, **kwargs)
+        replayed += 1
+    return replayed
