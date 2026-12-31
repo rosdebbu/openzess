@@ -1,6 +1,7 @@
 """Unified entrypoint for Openzess Harness primitives (dsh-inspired)."""
 
 from .budget_tracker import BudgetExceededError, BudgetTracker
+from .checkpoints import SessionCheckpointStore
 from .circuit_breaker import CircuitBreaker, CircuitOpenError, circuit_breaker
 from .event_bus import EventBus, event_bus
 from .guardrails import (
@@ -26,6 +27,7 @@ __all__ = [
     "GuardrailTripwireError",
     "HarnessContext",
     "HookRegistry",
+    "SessionCheckpointStore",
     "ToolExecutionResult",
     "ToolRegistrar",
     "TraceRecorder",
