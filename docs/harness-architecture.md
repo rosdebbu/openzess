@@ -45,3 +45,6 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 
 ## 11. Argument Schema Validation (`backend/app/schema_validator.py`)
 - `validate_tool_args(tool_name, args, schema)` catches missing required keys, wrong primitive types (including `bool` vs `int`), and invalid enum values with `SchemaValidationError`.
+
+## 12. Dependency Resolution (`backend/app/dependency_resolver.py`)
+- `resolve_load_order(deps)` computes a deterministic topological load order and raises `MissingDependencyError` or `DependencyCycleError` on invalid graphs.
