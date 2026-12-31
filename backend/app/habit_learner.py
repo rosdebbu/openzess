@@ -19,15 +19,18 @@ def record_habit(category: str, detail: str, source: str = "auto_learning") -> s
     Persists a learned habit into ChromaDB and memory cache.
     Example categories: 'preferred_language', 'coding_style', 'environment', 'workflow'
     """
-    category_key = category.lower().strip().replace(" ", "_")
-    _HABIT_CACHE[category_key] = detail
+    cleaned_detail = (detail or "").strip()
+    category_key = re.sub(r"[^a-z0-9]+", "_", (category or "").lower().strip()).strip("_")
+    if not category_key or not cleaned_detail:
+        return "Skipped empty habit entry."
+    _HABIT_CACHE[category_key] = cleaned_detail
     
     if memory_collection is not None:
         try:
             doc_id = f"habit_{category_key}"
             # Check if exists, update or add
             memory_collection.upsert(
-                documents=[f"[USER HABIT - {category.upper()}]: {detail}"],
+                documents=[f"[USER HABIT - {category.upper()}]: {cleaned_detail}"],
                 metadatas=[{
                     "type": "user_habit",
                     "category": category_key,
@@ -35,11 +38,11 @@ def record_habit(category: str, detail: str, source: str = "auto_learning") -> s
                 }],
                 ids=[doc_id]
             )
-            return f"Recorded habit '{category_key}': {detail}"
+            return f"Recorded habit '{category_key}': {cleaned_detail}"
         except Exception as e:
             return f"Cached in memory (Chroma error: {e})"
             
-    return f"Cached in memory: {category_key} = {detail}"
+    return f"Cached in memory: {category_key} = {cleaned_detail}"
 
 
 def get_all_habits() -> Dict[str, str]:
@@ -94,15 +97,20 @@ def analyze_user_prompt_for_habits(user_prompt: str) -> List[tuple]:
     Returns a list of (category, detail) tuples.
     """
     detected = []
-    text = user_prompt.lower()
+    text = (user_prompt or "").lower()
+    if not text.strip():
+        return detected
     
-    # 1. Language & Framework preferences
+    # 1. Language & Framework preferences (collect all mentioned preferences)
+    langs = []
     if "i prefer rust" in text or "use rust" in text or "write in rust" in text:
-        detected.append(("preferred_language", "Prefers Rust for high-performance modules and low latency."))
-    elif "i prefer python" in text or "write in python" in text:
-        detected.append(("preferred_language", "Prefers Python for AI logic, FastAPI endpoints, and scripts."))
-    elif "i prefer typescript" in text or "use react" in text:
-        detected.append(("preferred_language", "Prefers TypeScript + React 19 for frontend interfaces."))
+        langs.append("Rust for high-performance modules and low latency")
+    if "i prefer python" in text or "write in python" in text:
+        langs.append("Python for AI logic, FastAPI endpoints, and scripts")
+    if "i prefer typescript" in text or "use react" in text:
+        langs.append("TypeScript + React 19 for frontend interfaces")
+    if langs:
+        detected.append(("preferred_language", "Prefers " + "; ".join(langs) + "."))
         
     # 2. Communication Style preferences
     if "keep it short" in text or "be concise" in text or "short answer" in text or "no fluff" in text:
