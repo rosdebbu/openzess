@@ -27,6 +27,25 @@ def test_heuristic_habit_extractor():
     assert "response_style" in categories
 
 
+def test_heuristic_captures_multiple_languages():
+    """Ensure multi-language preferences are all preserved."""
+    detected = dict(
+        habit_learner.analyze_user_prompt_for_habits(
+            "I prefer Python for scripts and I prefer Rust for hot paths."
+        )
+    )
+    assert "Python" in detected["preferred_language"]
+    assert "Rust" in detected["preferred_language"]
+
+
+def test_record_habit_skips_empty_entries():
+    """Empty category or detail should not pollute the cache."""
+    msg = habit_learner.record_habit("   ", "something")
+    assert "Skipped" in msg
+    msg2 = habit_learner.record_habit("valid_cat", "   ")
+    assert "Skipped" in msg2
+
+
 def test_agent_context_includes_habits():
     """Verify that newly initialized OpenzessAgent incorporates learned habits."""
     habit_learner.record_habit("favorite_os", "Debian Linux WSL2 user rossdeb", source="test")
