@@ -36,13 +36,32 @@ const DEFAULT_SERVERS: MCPServerInfo[] = [
   },
 ];
 
+interface MCPServerStat {
+  toolNames?: string[];
+  tools?: unknown[];
+  tool_count?: number;
+  status?: string;
+  transport?: string;
+}
+
+interface CustomMCPServer {
+  id: string;
+  name: string;
+  command: string;
+  args: string[];
+  transport?: string;
+  url?: string;
+  env?: Record<string, string>;
+  headers?: Record<string, string>;
+}
+
 export default function MCP() {
   const { showToast } = useToast();
   const [searchTerm, setSearchTerm] = useState('');
   const [connectedIds, setConnectedIds] = useState<string[]>([]);
   const [loadingIds, setLoadingIds] = useState<string[]>([]);
-  const [serverStats, setServerStats] = useState<Record<string, any>>({});
-  const [savedServers, setSavedServers] = useState<any[]>([]);
+  const [serverStats, setServerStats] = useState<Record<string, MCPServerStat>>({});
+  const [savedServers, setSavedServers] = useState<CustomMCPServer[]>([]);
   const [isModalOpen, setIsModalOpen] = useState(false);
 
   const fetchServers = async () => {
@@ -87,22 +106,18 @@ export default function MCP() {
      }
   };
 
-  const handleAddCustom = async (serverData: any) => {
-     try {
-        await axios.post('http://localhost:8000/api/mcp/connect', {
-           server_id: serverData.id,
-           name: serverData.name,
-           command: serverData.command,
-           args: serverData.args,
-           transport: serverData.transport || 'stdio',
-           url: serverData.url || '',
-           env: serverData.env,
-           headers: serverData.headers
-        });
-        await fetchServers();
-     } catch (e) {
-        throw e; // Modal handles toast
-     }
+  const handleAddCustom = async (serverData: CustomMCPServer) => {
+     await axios.post('http://localhost:8000/api/mcp/connect', {
+        server_id: serverData.id,
+        name: serverData.name,
+        command: serverData.command,
+        args: serverData.args,
+        transport: serverData.transport || 'stdio',
+        url: serverData.url || '',
+        env: serverData.env,
+        headers: serverData.headers
+     });
+     await fetchServers();
   };
 
   const handleDeleteSaved = async (id: string, e: React.MouseEvent) => {
@@ -111,7 +126,7 @@ export default function MCP() {
         await axios.delete(`http://localhost:8000/api/mcp/saved/${id}`);
         showToast('Server deleted permanently.', 'success');
         await fetchServers();
-     } catch(err) {
+     } catch {
         showToast('Failed to delete server.', 'error');
      }
   };
@@ -222,19 +237,23 @@ export default function MCP() {
                 <p className="text-sm text-[#B8AFA8] dark:text-[#B8AFA8] flex-1 leading-relaxed mb-4">{server.desc}</p>
                 
                 {/* Specific Tools Loaded via MCP */}
-                {isConnected && serverStats[server.id]?.toolNames && (
-                   <div className="mb-6 flex flex-wrap gap-2">
-                      {serverStats[server.id].toolNames.length === 0 ? (
-                         <span className="text-xs text-[#B8AFA8] italic">No tools exposed</span>
-                      ) : (
-                         serverStats[server.id].toolNames.map((tName: string) => (
-                            <span key={tName} className="flex items-center gap-1 text-[11px] bg-[#EDE8E2] dark:bg-[#2A2828] text-[#3A3838]/80 dark:text-[#E2DAD2]/80 px-2 py-1 rounded-md border border-[#E2DAD2] dark:border-[#3A3838]">
-                               <Wrench size={10} /> {tName}
-                            </span>
-                         ))
-                      )}
-                   </div>
-                )}
+                {isConnected && (() => {
+                   const toolNames = serverStats[server.id]?.toolNames;
+                   if (!toolNames) return null;
+                   return (
+                      <div className="mb-6 flex flex-wrap gap-2">
+                         {toolNames.length === 0 ? (
+                            <span className="text-xs text-[#B8AFA8] italic">No tools exposed</span>
+                         ) : (
+                            toolNames.map((tName: string) => (
+                               <span key={tName} className="flex items-center gap-1 text-[11px] bg-[#EDE8E2] dark:bg-[#2A2828] text-[#3A3838]/80 dark:text-[#E2DAD2]/80 px-2 py-1 rounded-md border border-[#E2DAD2] dark:border-[#3A3838]">
+                                  <Wrench size={10} /> {tName}
+                               </span>
+                            ))
+                         )}
+                      </div>
+                   );
+                })()}
                 
                 <button 
                    onClick={() => toggleServer(server)}

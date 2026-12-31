@@ -85,7 +85,7 @@ export default function AddMCPServerModal({ isOpen, onClose, onAdd }: AddMCPServ
       setUrl('');
       setEnvStr('');
       setHeadersStr('');
-    } catch (error) {
+    } catch {
       showToast('Failed to add custom server', 'error');
     } finally {
       setIsSubmitting(false);
