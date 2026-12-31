@@ -214,6 +214,8 @@ export default function MCP() {
                    <div className="flex items-center gap-2">
                        {server.isCustom && (
                           <button 
+                             type="button"
+                             aria-label={`Delete custom server ${server.name}`}
                              onClick={(e) => handleDeleteSaved(server.id, e)}
                              className="p-1.5 text-[#B8AFA8] hover:text-red-500 hover:bg-red-50 dark:hover:bg-red-500/10 rounded-lg transition-colors"
                              title="Delete Custom Server"
