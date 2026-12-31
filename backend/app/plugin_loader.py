@@ -9,15 +9,46 @@ class ToolRegistrar:
         self.sources: Dict[str, str] = {}
         self.loaded_plugins: List[str] = []
         self.load_errors: Dict[str, str] = {}
+        self._disposers: Dict[str, List[Callable[[], None]]] = {}
         self._current_source: Optional[str] = None
 
     def clear(self):
+        for source in list(self._disposers):
+            self.dispose_source(source)
         self.funcs = {}
         self.schemas = []
         self.sources = {}
         self.loaded_plugins = []
         self.load_errors = {}
+        self._disposers = {}
         self._current_source = None
+
+    def unregister(self, name: str) -> bool:
+        """Remove a single registered tool and its schema."""
+        existed = name in self.funcs
+        self.funcs.pop(name, None)
+        self.sources.pop(name, None)
+        self.schemas = [s for s in self.schemas if s.get("function", {}).get("name") != name]
+        return existed
+
+    def register_disposer(self, disposer: Callable[[], None], source: Optional[str] = None) -> None:
+        """Attach a cleanup callback tied to a plugin lifecycle (DeepSeek Harness pattern)."""
+        key = source or self._current_source or "inline"
+        self._disposers.setdefault(key, []).append(disposer)
+
+    def dispose_source(self, source: str) -> int:
+        """Dispose all tools and cleanup callbacks registered by a given plugin source."""
+        removed = 0
+        for name in [n for n, src in list(self.sources.items()) if src == source]:
+            if self.unregister(name):
+                removed += 1
+        callbacks = self._disposers.pop(source, [])
+        for cb in reversed(callbacks):
+            try:
+                cb()
+            except Exception:
+                pass
+        return removed
 
     def register(self, name: str, description: str, schema_params: dict):
         """
@@ -88,6 +119,7 @@ def load_plugins():
                     plugin_registry.loaded_plugins.append(filename)
                     count += 1
                 except Exception as e:
+                    plugin_registry.dispose_source(filename)
                     plugin_registry.load_errors[filename] = str(e)
                     if os.environ.get("OPENZESS_DEBUG") == "1":
                         print(f"[Plugin System] Failed to load plugin {filename}: {e}")
