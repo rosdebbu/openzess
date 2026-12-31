@@ -95,7 +95,12 @@ export default function AddMCPServerModal({ isOpen, onClose, onAdd }: AddMCPServ
   return (
     <AnimatePresence>
       {isOpen && (
-        <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="add-mcp-modal-title"
+          className="fixed inset-0 z-[60] flex items-center justify-center p-4"
+        >
           <motion.div
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
@@ -110,10 +115,12 @@ export default function AddMCPServerModal({ isOpen, onClose, onAdd }: AddMCPServ
             className="relative w-full max-w-lg bg-white dark:bg-[#1E1C1C] border border-[#E2DAD2] dark:border-border rounded-2xl shadow-2xl p-6"
           >
             <div className="flex items-center justify-between mb-6">
-              <h2 className="text-xl font-semibold flex items-center gap-2 text-[#3A3838] dark:text-[#E2DAD2]">
+              <h2 id="add-mcp-modal-title" className="text-xl font-semibold flex items-center gap-2 text-[#3A3838] dark:text-[#E2DAD2]">
                 <Server size={20} className="text-brand" /> Add Custom Protocol
               </h2>
               <button 
+                type="button"
+                aria-label="Close add server dialog"
                 onClick={onClose}
                 className="text-[#B8AFA8] hover:text-[#3A3838] dark:hover:text-[#E2DAD2] transition-colors"
               >
