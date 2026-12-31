@@ -10,6 +10,7 @@ import { ThemeProvider } from './contexts/ThemeContext';
 import { ToastProvider } from './contexts/ToastContext';
 import PageTransition from './components/PageTransition';
 import ProfileSettingsSection from './components/ProfileSettingsSection';
+import AuthModal from './components/AuthModal';
 import { PERSONAS } from './utils/personas';
 
 // Lazy-loaded routes for code splitting and instant initial page load
@@ -80,6 +81,8 @@ function App() {
   const [autoApprove, setAutoApprove] = useState(() => localStorage.getItem('openzess_auto_approve') === 'true');
   
   const [showSettings, setShowSettings] = useState(false);
+  const [showAuthModal, setShowAuthModal] = useState(false);
+  const [authToken, setAuthToken] = useState(() => localStorage.getItem('openzess_auth_token') || '');
   const [activeTab, setActiveTab] = useState<'general' | 'persona' | 'profile'>('general');
 
   const [persona, setPersona] = useState(localStorage.getItem('openzess_persona') || 'architect');
@@ -320,12 +323,33 @@ function App() {
                     </motion.div>
                   ) : activeTab === 'profile' ? (
                     <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
-                      {localStorage.getItem('openzess_auth_token') ? (
-                        <ProfileSettingsSection token={localStorage.getItem('openzess_auth_token') || ''} />
+                      {authToken ? (
+                        <div className="space-y-3">
+                          <ProfileSettingsSection token={authToken} />
+                          <button
+                            type="button"
+                            onClick={() => {
+                              localStorage.removeItem('openzess_auth_token');
+                              setAuthToken('');
+                            }}
+                            className="text-xs text-rose-500 hover:underline"
+                          >
+                            Sign out
+                          </button>
+                        </div>
                       ) : (
-                        <p className="text-sm text-neutral-500 dark:text-neutral-400">
-                          Sign in to manage your profile and synced workspace preferences.
-                        </p>
+                        <div className="space-y-3">
+                          <p className="text-sm text-neutral-500 dark:text-neutral-400">
+                            Sign in to manage your profile and synced workspace preferences.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={() => setShowAuthModal(true)}
+                            className="rounded-lg bg-brand px-4 py-2 text-sm font-medium text-white hover:bg-brand-hover"
+                          >
+                            Sign In / Register
+                          </button>
+                        </div>
                       )}
                     </motion.div>
                   ) : (
@@ -446,6 +470,12 @@ function App() {
             </motion.div>
             )}
           </AnimatePresence>
+
+          <AuthModal
+            isOpen={showAuthModal}
+            onClose={() => setShowAuthModal(false)}
+            onAuthenticated={(auth) => setAuthToken(auth.access_token)}
+          />
 
         </div>
       </BrowserRouter>
