@@ -107,6 +107,10 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 - `TaskQueue` (`task_queue.py`): priority + FIFO thread-safe queue.
 - `unified_diff_preview` (`diff_preview.py`): unified diff previews for file edits.
 - `RunClock` (`run_clock.py`): monotonic elapsed-time and deadline tracking.
+- `PathSandbox` (`path_sandbox.py`): workspace root confinement blocking traversal escapes.
+- `truncate_head_tail` (`text_truncator.py`): head/tail truncation for oversized outputs.
+- `new_run_id` (`run_id.py`): sortable unique correlation IDs.
+- `KeyValueStore` (`kv_store.py`): thread-safe ephemeral key-value store with TTL.
 
 ## Quickstart
 ```python
