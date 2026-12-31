@@ -2,6 +2,13 @@
 
 from .circuit_breaker import CircuitBreaker, CircuitOpenError, circuit_breaker
 from .event_bus import EventBus, event_bus
+from .guardrails import (
+    GuardrailRegistry,
+    GuardrailTripwireError,
+    deny_arg_substrings,
+    guardrail_registry,
+    max_output_length,
+)
 from .harness_context import HarnessContext
 from .hook_registry import HookRegistry, hook_registry
 from .plugin_loader import ToolRegistrar, load_plugins, plugin_registry
@@ -12,15 +19,20 @@ __all__ = [
     "CircuitBreaker",
     "CircuitOpenError",
     "EventBus",
+    "GuardrailRegistry",
+    "GuardrailTripwireError",
     "HarnessContext",
     "HookRegistry",
     "ToolExecutionResult",
     "ToolRegistrar",
     "TraceRecorder",
     "circuit_breaker",
+    "deny_arg_substrings",
     "event_bus",
+    "guardrail_registry",
     "hook_registry",
     "load_plugins",
+    "max_output_length",
     "plugin_registry",
     "run_tool",
 ]
