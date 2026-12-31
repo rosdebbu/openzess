@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { HelpCircle, ChevronDown, ChevronUp, MessageCircle, Search, Zap, Monitor, Key, Settings, ExternalLink } from 'lucide-react';
+import { HelpCircle, ChevronDown, ChevronUp, MessageCircle, Search, Zap, Monitor, Key, Settings, ExternalLink, type LucideIcon } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 
 interface FAQLink {
@@ -12,7 +12,7 @@ interface FAQLink {
 interface FAQ {
   q: string;
   a: string;
-  icon: any;
+  icon: LucideIcon;
   category: string;
   links?: FAQLink[];
 }
