@@ -1592,6 +1592,13 @@ async def get_plugin_diagnostics():
     return plugin_registry.get_diagnostics()
 
 
+@app.get("/api/harness/manifest")
+async def get_harness_manifest():
+    """Returns a deterministic JSON manifest of all registered plugin tools."""
+    from .tool_manifest import build_tool_manifest
+    return build_tool_manifest(plugin_registry)
+
+
 @app.get("/api/harness/status")
 async def get_harness_status():
     """Returns a concise snapshot of Openzess harness runtime capabilities."""
