@@ -135,11 +135,12 @@ export default function MatrixViewer() {
             : item
         )
       );
-    } catch (err: any) {
+    } catch (err: unknown) {
+      const message = err instanceof Error ? err.message : String(err);
       setTerminalLogs(prev =>
         prev.map(item =>
           item.id === newLogId
-            ? { ...item, output: `Execution failed: ${err.message}`, isError: true }
+            ? { ...item, output: `Execution failed: ${message}`, isError: true }
             : item
         )
       );
@@ -214,7 +215,7 @@ export default function MatrixViewer() {
             </button>
             <select
               value={qualityMode}
-              onChange={(e) => setQualityMode(e.target.value as any)}
+              onChange={(e) => setQualityMode(e.target.value as 'eco' | 'balanced' | 'ultra')}
               className="bg-surface border border-border text-xs rounded-md px-2 py-1 focus:outline-none focus:border-brand font-mono"
             >
               <option value="eco">Eco Quality</option>
