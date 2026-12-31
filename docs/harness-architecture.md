@@ -18,4 +18,9 @@ Openzess adopts core composability patterns inspired by [`deepseek-ai/deepseek-h
 
 ## 4. Middleware Hooks (`backend/app/hook_registry.py`) & Facade (`backend/app/harness.py`)
 - `HookRegistry` provides priority-ordered, scope-disposable `before_tool` and `after_tool` middleware hooks.
-- Import everything from `app.harness` (`HarnessContext`, `EventBus`, `HookRegistry`, `ToolRegistrar`, and their default singletons).
+- Import everything from `app.harness` (`HarnessContext`, `EventBus`, `HookRegistry`, `ToolRegistrar`, `TraceRecorder`, `run_tool`, and their default singletons).
+
+## 5. Execution Pipeline (`backend/app/tool_runner.py`) & Tracing (`backend/app/trace_recorder.py`)
+- `run_tool(name, args, ...)` resolves scoped tools, runs `before_tool`/`after_tool` hooks, emits `tool:start`/`tool:finish`/`tool:error`, and returns a `ToolExecutionResult` with `duration_ms`.
+- `HarnessContext.execute_tool(name, args)` binds the pipeline to the context's restrictions and auto-disposes its hooks/listeners on exit.
+- `TraceRecorder` attaches to any `EventBus`, caps retained entries, and exports JSONL session logs.
