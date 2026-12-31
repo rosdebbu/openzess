@@ -54,3 +54,32 @@ def test_run_tool_denies_restricted_tool_and_captures_errors():
     assert failed.ok is False
     assert failed.error == "kaboom"
     assert len(errors) == 2
+
+
+def test_run_tool_validates_schema_and_enforces_budget():
+    from app.harness import BudgetTracker
+
+    reg = ToolRegistrar()
+    hooks = HookRegistry()
+    bus = EventBus()
+    budget = BudgetTracker(max_tool_calls=1)
+
+    @reg.register(
+        "add",
+        "Adds two ints",
+        {"properties": {"a": {"type": "integer"}, "b": {"type": "integer"}}, "required": ["a", "b"]},
+    )
+    def add(a: int, b: int) -> int:
+        return a + b
+
+    bad = run_tool("add", {"a": "not-int"}, registry=reg, hooks=hooks, bus=bus, validate_schema=True)
+    assert bad.ok is False
+    assert "Invalid arguments" in (bad.error or "")
+
+    ok = run_tool("add", {"a": 2, "b": 3}, registry=reg, hooks=hooks, bus=bus, validate_schema=True, budget=budget)
+    assert ok.ok is True
+    assert ok.output == 5
+
+    over = run_tool("add", {"a": 1, "b": 1}, registry=reg, hooks=hooks, bus=bus, budget=budget)
+    assert over.ok is False
+    assert "Budget exceeded" in (over.error or "")
