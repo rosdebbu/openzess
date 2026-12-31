@@ -1,6 +1,7 @@
 """Unified entrypoint for Openzess Harness primitives (dsh-inspired)."""
 
 from .agent_loop import AgentLoopResult, run_agent_loop
+from .backoff import compute_backoff
 from .budget_tracker import BudgetExceededError, BudgetTracker
 from .cancellation import CancellationToken, HarnessCancelledError
 from .checkpoints import SessionCheckpointStore
@@ -65,6 +66,7 @@ __all__ = [
     "TraceRecorder",
     "circuit_breaker",
     "classify_error",
+    "compute_backoff",
     "deny_arg_substrings",
     "estimate_tokens",
     "event_bus",
