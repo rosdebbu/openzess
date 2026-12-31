@@ -12,6 +12,7 @@ import time
 from typing import Any, Callable, Dict, List, Optional
 
 from .event_bus import EventBus, event_bus
+from .secret_redactor import redact_secrets
 
 DEFAULT_TRACE_EVENTS = (
     "tool:start",
@@ -23,9 +24,10 @@ DEFAULT_TRACE_EVENTS = (
 
 
 class TraceRecorder:
-    def __init__(self, max_entries: int = 500) -> None:
+    def __init__(self, max_entries: int = 500, redact: bool = False) -> None:
         self._lock = threading.Lock()
         self._max_entries = max(1, max_entries)
+        self._redact = redact
         self._entries: List[Dict[str, Any]] = []
         self._disposers: List[Callable[[], None]] = []
 
@@ -84,7 +86,10 @@ class TraceRecorder:
     def to_jsonl(self) -> str:
         """Serialize recorded entries as newline-delimited JSON."""
         with self._lock:
-            return "\n".join(json.dumps(e, default=str) for e in self._entries)
+            lines = [json.dumps(e, default=str) for e in self._entries]
+        if self._redact:
+            return "\n".join(redact_secrets(line) for line in lines)
+        return "\n".join(lines)
 
     def clear(self) -> None:
         with self._lock:
