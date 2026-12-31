@@ -4,6 +4,7 @@ from .budget_tracker import BudgetExceededError, BudgetTracker
 from .checkpoints import SessionCheckpointStore
 from .circuit_breaker import CircuitBreaker, CircuitOpenError, circuit_breaker
 from .event_bus import EventBus, event_bus
+from .handoffs import HandoffResult, HandoffRouter
 from .guardrails import (
     GuardrailRegistry,
     GuardrailTripwireError,
@@ -25,6 +26,8 @@ __all__ = [
     "EventBus",
     "GuardrailRegistry",
     "GuardrailTripwireError",
+    "HandoffResult",
+    "HandoffRouter",
     "HarnessContext",
     "HookRegistry",
     "SessionCheckpointStore",
