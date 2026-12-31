@@ -47,3 +47,11 @@ def test_trace_recorder_respects_max_entries():
     recorder.record("e2")
     recorder.record("e3")
     assert [e["event"] for e in recorder.get_entries()] == ["e2", "e3"]
+
+
+def test_trace_recorder_redacts_secrets_in_jsonl():
+    recorder = TraceRecorder(redact=True)
+    recorder.record("tool:finish", ["env", {"key": "sk-1234567890abcdefghijklmnop"}])
+    jsonl = recorder.to_jsonl()
+    assert "sk-1234567890" not in jsonl
+    assert "[REDACTED_API_KEY]" in jsonl
