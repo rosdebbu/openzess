@@ -82,3 +82,6 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 ## 22. Tool Permission Policies (`backend/app/permissions.py`) & Trace Replay
 - `ToolPermissionPolicy(allow=[...], deny=[...])` filters tools with glob patterns and deny-wins precedence.
 - `replay_trace(jsonl_text, bus)` replays exported JSONL traces back onto an `EventBus`.
+
+## 23. Parallel Tool Dispatch (`backend/app/parallel_runner.py`)
+- `run_tools_parallel(calls, max_workers=4, ...)` executes independent tool calls concurrently while preserving input order and isolating failures.
