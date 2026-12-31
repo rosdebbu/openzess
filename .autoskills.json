@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "projectTypes": ["react", "vite", "tailwind", "typescript", "python", "rust", "docker"],
+  "alwaysInclude": [
+    "verification-before-completion",
+    "systematic-debugging",
+    "vercel-react-best-practices",
+    "fixing-accessibility"
+  ],
+  "exclude": [],
+  "maxSessionSkills": 8,
+  "maxTurnSkills": 5
+}
