@@ -1,6 +1,7 @@
 """Unified entrypoint for Openzess Harness primitives (dsh-inspired)."""
 
 from .budget_tracker import BudgetExceededError, BudgetTracker
+from .cancellation import CancellationToken, HarnessCancelledError
 from .checkpoints import SessionCheckpointStore
 from .context_window import estimate_tokens, trim_messages_to_budget
 from .circuit_breaker import CircuitBreaker, CircuitOpenError, circuit_breaker
@@ -31,6 +32,7 @@ from .trace_recorder import TraceRecorder
 __all__ = [
     "BudgetExceededError",
     "BudgetTracker",
+    "CancellationToken",
     "CircuitBreaker",
     "CircuitOpenError",
     "DependencyCycleError",
@@ -40,6 +42,7 @@ __all__ = [
     "GuardrailTripwireError",
     "HandoffResult",
     "HandoffRouter",
+    "HarnessCancelledError",
     "HarnessContext",
     "HookRegistry",
     "MissingDependencyError",
