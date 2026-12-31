@@ -26,6 +26,7 @@ from .guardrails import (
 from .harness_context import HarnessContext
 from .harness_metrics import HarnessMetrics
 from .hook_registry import HookRegistry, hook_registry
+from .permissions import ToolPermissionPolicy
 from .plugin_loader import ToolRegistrar, load_plugins, plugin_registry
 from .prompt_composer import PromptComposer
 from .schema_validator import SchemaValidationError, validate_tool_args
@@ -33,7 +34,7 @@ from .secret_redactor import redact_secrets, redact_secrets_guardrail
 from .tool_cache import ToolResultCache
 from .tool_rate_limiter import ToolRateLimitError, ToolRateLimiter
 from .tool_runner import ToolExecutionResult, run_tool
-from .trace_recorder import TraceRecorder
+from .trace_recorder import TraceRecorder, replay_trace
 
 __all__ = [
     "AgentLoopResult",
@@ -59,6 +60,7 @@ __all__ = [
     "SchemaValidationError",
     "SessionCheckpointStore",
     "ToolExecutionResult",
+    "ToolPermissionPolicy",
     "ToolRateLimitError",
     "ToolRateLimiter",
     "ToolRegistrar",
@@ -78,6 +80,7 @@ __all__ = [
     "plugin_registry",
     "redact_secrets",
     "redact_secrets_guardrail",
+    "replay_trace",
     "resolve_load_order",
     "run_agent_loop",
     "run_tool",
