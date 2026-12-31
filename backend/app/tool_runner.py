@@ -13,6 +13,7 @@ from dataclasses import dataclass
 from typing import Any, Dict, List, Optional
 
 from .budget_tracker import BudgetExceededError, BudgetTracker
+from .cancellation import CancellationToken, HarnessCancelledError
 from .circuit_breaker import CircuitBreaker, CircuitOpenError
 from .event_bus import EventBus, event_bus
 from .guardrails import GuardrailRegistry, GuardrailTripwireError
@@ -61,6 +62,7 @@ def run_tool(
     guardrails: Optional[GuardrailRegistry] = None,
     budget: Optional[BudgetTracker] = None,
     validate_schema: bool = False,
+    cancel_token: Optional[CancellationToken] = None,
 ) -> ToolExecutionResult:
     """Execute a registered tool through the harness middleware and event pipeline."""
     reg = registry if registry is not None else plugin_registry
@@ -91,6 +93,8 @@ def run_tool(
 
     for attempt in range(1, total_attempts + 1):
         try:
+            if cancel_token is not None:
+                cancel_token.raise_if_cancelled()
             final_args = hk.run_before_tool(tool_name, call_args)
             if validate_schema:
                 schema = next(
@@ -120,7 +124,12 @@ def run_tool(
                 ok=True,
                 attempts=attempt,
             )
-        except (GuardrailTripwireError, SchemaValidationError, BudgetExceededError) as exc:
+        except (
+            GuardrailTripwireError,
+            SchemaValidationError,
+            BudgetExceededError,
+            HarnessCancelledError,
+        ) as exc:
             last_err = str(exc)
             break
         except Exception as exc:
