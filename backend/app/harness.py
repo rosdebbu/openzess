@@ -7,12 +7,14 @@ from .cancellation import CancellationToken, HarnessCancelledError
 from .checkpoints import SessionCheckpointStore
 from .context_window import estimate_tokens, trim_messages_to_budget
 from .circuit_breaker import CircuitBreaker, CircuitOpenError, circuit_breaker
+from .config_validator import require_config, validate_required_config
 from .dependency_resolver import (
     DependencyCycleError,
     DependencyError,
     MissingDependencyError,
     resolve_load_order,
 )
+from .diff_preview import unified_diff_preview
 from .error_classifier import ErrorKind, classify_error, is_retryable
 from .event_bus import EventBus, event_bus
 from .event_filter import subscribe_matching
@@ -36,10 +38,12 @@ from .plugin_loader import ToolRegistrar, load_plugins, plugin_registry
 from .prompt_composer import PromptComposer
 from .prompt_guard import detect_prompt_injection, prompt_injection_guardrail
 from .retry_policy import RetryPolicy
+from .run_clock import RunClock
 from .run_summary import summarize_run
 from .schema_validator import SchemaValidationError, validate_tool_args
 from .secret_redactor import redact_secrets, redact_secrets_guardrail
 from .session_tags import SessionTagStore
+from .task_queue import TaskQueue
 from .tool_aliases import ToolAliasMap
 from .tool_cache import ToolResultCache
 from .tool_manifest import build_tool_manifest
@@ -72,9 +76,11 @@ __all__ = [
     "ModelFallbackChain",
     "PromptComposer",
     "RetryPolicy",
+    "RunClock",
     "SchemaValidationError",
     "SessionCheckpointStore",
     "SessionTagStore",
+    "TaskQueue",
     "ToolAliasMap",
     "ToolExecutionResult",
     "ToolPermissionPolicy",
@@ -102,6 +108,7 @@ __all__ = [
     "redact_secrets",
     "redact_secrets_guardrail",
     "replay_trace",
+    "require_config",
     "resolve_load_order",
     "run_agent_loop",
     "run_tool",
@@ -109,5 +116,7 @@ __all__ = [
     "subscribe_matching",
     "summarize_run",
     "trim_messages_to_budget",
+    "unified_diff_preview",
+    "validate_required_config",
     "validate_tool_args",
 ]
