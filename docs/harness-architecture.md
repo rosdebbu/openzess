@@ -94,9 +94,19 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 
 ## 26. Retry Policies, Manifests, Prompt Guard & Run Summary
 - `RetryPolicy` (`retry_policy.py`): reusable frozen retry config with `should_retry` and `delay_for`.
-- `build_tool_manifest` (`tool_manifest.py`): deterministic JSON manifest of registered tools.
+- `build_tool_manifest` (`tool_manifest.py`): deterministic JSON manifest of registered tools (also served at `GET /api/harness/manifest`).
 - `detect_prompt_injection` / `prompt_injection_guardrail` (`prompt_guard.py`): heuristic input guardrail for instruction-override attempts.
 - `summarize_run` (`run_summary.py`): compact JSON-serializable telemetry summary for `AgentLoopResult`.
+
+## 27. Runtime Utilities
+- `subscribe_matching` (`event_filter.py`): glob-pattern subscriptions on `EventBus`.
+- `ToolAliasMap` (`tool_aliases.py`): cycle-safe alias resolution for tool names.
+- `HealthCheckRegistry` (`health_checks.py`): named readiness probes returning `{ok, checks}`.
+- `SessionTagStore` (`session_tags.py`): thread-safe session tagging and lookup.
+- `validate_required_config` / `require_config` (`config_validator.py`): startup config validation.
+- `TaskQueue` (`task_queue.py`): priority + FIFO thread-safe queue.
+- `unified_diff_preview` (`diff_preview.py`): unified diff previews for file edits.
+- `RunClock` (`run_clock.py`): monotonic elapsed-time and deadline tracking.
 
 ## Quickstart
 ```python
