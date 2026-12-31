@@ -1,5 +1,6 @@
 """Unified entrypoint for Openzess Harness primitives (dsh-inspired)."""
 
+from .agent_loop import AgentLoopResult, run_agent_loop
 from .budget_tracker import BudgetExceededError, BudgetTracker
 from .cancellation import CancellationToken, HarnessCancelledError
 from .checkpoints import SessionCheckpointStore
@@ -33,6 +34,7 @@ from .tool_runner import ToolExecutionResult, run_tool
 from .trace_recorder import TraceRecorder
 
 __all__ = [
+    "AgentLoopResult",
     "BudgetExceededError",
     "BudgetTracker",
     "CancellationToken",
@@ -72,6 +74,7 @@ __all__ = [
     "max_output_length",
     "plugin_registry",
     "resolve_load_order",
+    "run_agent_loop",
     "run_tool",
     "trim_messages_to_budget",
     "validate_tool_args",
