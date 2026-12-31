@@ -76,6 +76,38 @@ class ToolRegistrar:
             return func
         return decorator
 
+    def get_schemas(
+        self,
+        allow: Optional[List[str]] = None,
+        deny: Optional[List[str]] = None,
+    ) -> List[dict]:
+        """Return tool schemas optionally scoped by allow/deny lists."""
+        allow_set = set(allow) if allow is not None else None
+        deny_set = set(deny) if deny else set()
+        result = []
+        for schema in self.schemas:
+            name = schema.get("function", {}).get("name", "")
+            if allow_set is not None and name not in allow_set:
+                continue
+            if name in deny_set:
+                continue
+            result.append(schema)
+        return result
+
+    def get_funcs(
+        self,
+        allow: Optional[List[str]] = None,
+        deny: Optional[List[str]] = None,
+    ) -> Dict[str, Callable]:
+        """Return registered tool callables optionally scoped by allow/deny lists."""
+        allow_set = set(allow) if allow is not None else None
+        deny_set = set(deny) if deny else set()
+        return {
+            name: fn
+            for name, fn in self.funcs.items()
+            if (allow_set is None or name in allow_set) and name not in deny_set
+        }
+
     def get_diagnostics(self) -> dict:
         """Return a snapshot of loaded plugins, tools, and load failures."""
         return {
