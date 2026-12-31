@@ -67,8 +67,9 @@ export default function ProfileSettingsSection({ token, onUpdated }: ProfileSett
       ) : (
         <div className="space-y-3">
           <div>
-            <label className="block text-xs font-medium text-[#B8AFA8] mb-1">Display Name</label>
+            <label htmlFor="profile-display-name" className="block text-xs font-medium text-[#B8AFA8] mb-1">Display Name</label>
             <input
+              id="profile-display-name"
               type="text"
               maxLength={100}
               value={displayName}
@@ -78,8 +79,9 @@ export default function ProfileSettingsSection({ token, onUpdated }: ProfileSett
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#B8AFA8] mb-1">Avatar URL</label>
+            <label htmlFor="profile-avatar-url" className="block text-xs font-medium text-[#B8AFA8] mb-1">Avatar URL</label>
             <input
+              id="profile-avatar-url"
               type="url"
               maxLength={500}
               value={avatarUrl}
@@ -89,8 +91,9 @@ export default function ProfileSettingsSection({ token, onUpdated }: ProfileSett
             />
           </div>
           <div>
-            <label className="block text-xs font-medium text-[#B8AFA8] mb-1">Bio</label>
+            <label htmlFor="profile-bio" className="block text-xs font-medium text-[#B8AFA8] mb-1">Bio</label>
             <textarea
+              id="profile-bio"
               rows={3}
               maxLength={2000}
               value={bio}
