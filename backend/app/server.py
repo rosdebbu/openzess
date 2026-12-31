@@ -1616,6 +1616,8 @@ async def get_harness_status():
             "error_classifier",
             "trace_recorder",
             "tool_runner",
+            "agent_loop",
+            "secret_redactor",
             "harness_context",
         ],
     }
