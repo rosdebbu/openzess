@@ -89,6 +89,9 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 ## 24. Structured Output Parsing (`backend/app/output_parser.py`)
 - `parse_json_object(text)` extracts valid JSON objects from markdown fences or prose-wrapped LLM outputs.
 
+## 25. Model Fallback Chain (`backend/app/model_fallback.py`)
+- `ModelFallbackChain` tries ordered `(provider, model)` candidates, records attempt diagnostics, and optionally stops on non-retryable errors.
+
 ## Quickstart
 ```python
 from app.harness import (
