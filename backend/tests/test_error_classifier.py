@@ -27,3 +27,26 @@ def test_is_retryable():
     assert is_retryable(RuntimeError("401 Unauthorized")) is False
     assert is_retryable(ValueError("schema mismatch")) is False
     assert is_retryable(RuntimeError("fatal bug")) is False
+
+
+def test_run_tool_retry_only_retryable_fails_fast_on_auth_error():
+    from app.harness import EventBus, HookRegistry, ToolRegistrar, run_tool
+
+    reg = ToolRegistrar()
+    calls = {"count": 0}
+
+    @reg.register("secure", "Needs auth", {"properties": {}, "required": []})
+    def secure():
+        calls["count"] += 1
+        raise RuntimeError("401 Unauthorized")
+
+    res = run_tool(
+        "secure",
+        registry=reg,
+        hooks=HookRegistry(),
+        bus=EventBus(),
+        max_retries=3,
+        retry_only_retryable=True,
+    )
+    assert res.ok is False
+    assert calls["count"] == 1
