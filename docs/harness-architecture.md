@@ -61,3 +61,8 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 
 ## 16. Run Metrics (`backend/app/harness_metrics.py`)
 - `HarnessMetrics` aggregates per-tool call counts, error counts, success rate, and `avg`/`p50`/`p95`/`max` latency from `EventBus` lifecycle events.
+
+## 17. Error Classification (`backend/app/error_classifier.py`) & Status API
+- `classify_error(err)` maps failures into `ErrorKind` (`cancelled`, `validation`, `auth`, `rate_limit`, `timeout`, `transient`, `permanent`).
+- `run_tool(..., retry_only_retryable=True)` fails fast on non-retryable errors.
+- `GET /api/harness/status` exposes plugin diagnostics and the active harness module inventory.
