@@ -85,3 +85,22 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 
 ## 23. Parallel Tool Dispatch (`backend/app/parallel_runner.py`)
 - `run_tools_parallel(calls, max_workers=4, ...)` executes independent tool calls concurrently while preserving input order and isolating failures.
+
+## Quickstart
+```python
+from app.harness import (
+    EventBus,
+    GuardrailRegistry,
+    HarnessContext,
+    HookRegistry,
+    ToolRegistrar,
+    redact_secrets_guardrail,
+)
+
+reg = ToolRegistrar()
+guards = GuardrailRegistry()
+guards.register_output("redact", redact_secrets_guardrail())
+
+with HarnessContext("demo", bus=EventBus(), registry=reg, hooks=HookRegistry(), guardrails=guards) as ctx:
+    res = ctx.execute_tool("my_tool", {"arg": "value"})
+```
