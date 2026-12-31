@@ -40,5 +40,5 @@
 
 ## Phase 4: Frontend UI Integration
 
-- [ ] **Task 4.1**: Display profile and sync preferences in settings modal (`frontend/src/App.tsx`).
-- [ ] **Task 4.2**: Verify full production build passes with `npm --prefix ./frontend run build`.
+- [x] **Task 4.1**: Display profile and sync preferences in settings modal (`frontend/src/App.tsx`).
+- [x] **Task 4.2**: Verify full production build passes with `npm --prefix ./frontend run build`.
