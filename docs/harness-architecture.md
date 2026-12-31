@@ -42,3 +42,6 @@ Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 
 ## 10. Agent Handoffs (`backend/app/handoffs.py`)
 - `HandoffRouter` registers named specialist targets with optional scopes, emits `agent:handoff` / `agent:handoff_error` events, and returns structured `HandoffResult` objects.
+
+## 11. Argument Schema Validation (`backend/app/schema_validator.py`)
+- `validate_tool_args(tool_name, args, schema)` catches missing required keys, wrong primitive types (including `bool` vs `int`), and invalid enum values with `SchemaValidationError`.
