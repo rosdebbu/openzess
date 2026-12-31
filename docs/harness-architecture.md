@@ -28,4 +28,8 @@ Openzess adopts core composability patterns inspired by [`deepseek-ai/deepseek-h
 ## 6. Resilience (`backend/app/circuit_breaker.py` & `tool_runner.py`)
 Inspired by Pydantic AI and OpenAI Agents SDK production patterns:
 - `CircuitBreaker` transitions `closed -> open -> half_open -> closed` after consecutive failures to protect chronically failing tools.
-- `run_tool(..., max_retries=N, timeout_seconds=T, breaker=cb)` supports bounded retries, per-call timeouts, and automatic circuit-breaker gating.
+- `run_tool(..., max_retries=N, timeout_seconds=T, breaker=cb, guardrails=gr)` supports bounded retries, per-call timeouts, automatic circuit-breaker gating, and pre/post safety guardrails.
+
+## 7. Guardrails (`backend/app/guardrails.py`)
+- `GuardrailRegistry` runs input guardrails before execution (raising `GuardrailTripwireError` to block immediately without retrying) and output guardrails after execution.
+- Includes reusable `deny_arg_substrings(...)` and `max_output_length(...)` helpers; `HarnessContext` automatically disposes scoped guardrails on exit.
