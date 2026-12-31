@@ -1475,11 +1475,19 @@ async def matrix_stream(websocket: WebSocket):
                     payload = json.loads(data)
                     action = payload.get("action")
                     if action == "config":
-                        current_fps = min(60, max(5, payload.get("fps", 30)))
-                        quality = min(95, max(30, payload.get("quality", 70)))
+                        try:
+                            fps_val = int(payload.get("fps", 30))
+                            quality_val = int(payload.get("quality", 70))
+                        except (TypeError, ValueError):
+                            continue
+                        current_fps = min(60, max(5, fps_val))
+                        quality = min(95, max(30, quality_val))
                     elif action == "click":
-                        x_pct = payload.get("x", 0.5)
-                        y_pct = payload.get("y", 0.5)
+                        try:
+                            x_pct = min(1.0, max(0.0, float(payload.get("x", 0.5))))
+                            y_pct = min(1.0, max(0.0, float(payload.get("y", 0.5))))
+                        except (TypeError, ValueError):
+                            continue
                         native_x = int(x_pct * monitor["width"])
                         native_y = int(y_pct * monitor["height"])
                         pag = _get_pyautogui()
@@ -1523,8 +1531,11 @@ class TerminalExecRequest(BaseModel):
 
 @app.post("/api/terminal/exec")
 async def terminal_exec(req: TerminalExecRequest):
+    cmd = (req.command or "").strip()
+    if not cmd:
+        raise HTTPException(status_code=400, detail="Command cannot be empty.")
     from .agent import run_terminal_command
-    output = await asyncio.to_thread(run_terminal_command, req.command)
+    output = await asyncio.to_thread(run_terminal_command, cmd)
     return {"output": output}
 
 
