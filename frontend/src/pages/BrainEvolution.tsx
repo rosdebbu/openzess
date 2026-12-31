@@ -4,6 +4,7 @@ import {
   Code2, CheckCircle2, Copy, Sparkles, Activity
 } from 'lucide-react';
 import axios from 'axios';
+import HarnessStatusPanel from '../components/HarnessStatusPanel';
 
 interface PluginSkill {
   filename: string;
@@ -445,6 +446,9 @@ export default function BrainEvolution() {
             </div>
           </div>
         )}
+        <div className="mt-6">
+          <HarnessStatusPanel />
+        </div>
       </div>
 
       {/* Add Memory Modal */}
