@@ -91,9 +91,12 @@ export default function CronJobs() {
           setIsCreating(false);
           setCronCommand('');
           fetchData();
-      } catch (e: any) {
+      } catch (e: unknown) {
           console.error(e);
-          setErrorMsg(e.response?.data?.detail || e.message || 'An unknown error occurred');
+          const msg = axios.isAxiosError(e)
+            ? (e.response?.data?.detail || e.message)
+            : (e instanceof Error ? e.message : 'An unknown error occurred');
+          setErrorMsg(msg);
       } finally {
           setSubmitting(false);
       }
